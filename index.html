@@ -37,7 +37,7 @@ body[data-theme="kindle"]::before,body[data-theme="aurora"]::before,body[data-th
 
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:500;transition:opacity 1.2s ease}
 
-#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%}
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding-top:26px}
 
 /* status bar */
 #statusbar{display:flex;align-items:center;justify-content:space-between;
@@ -52,6 +52,7 @@ body[data-theme="kindle"]::before,body[data-theme="aurora"]::before,body[data-th
 .date-sb{color:var(--amber)}
 .icon-btn{background:none;border:1px solid var(--border);color:var(--sub);font-family:var(--font);
   font-size:10px;padding:3px 9px;cursor:pointer;border-radius:var(--radius);letter-spacing:.06em}
+#gear{font-size:14px;padding:8px 18px;color:var(--amber);border-color:var(--amber)}
 
 /* main dashboard */
 #main{flex:1;display:flex;flex-direction:column;padding:14px;overflow:hidden}
@@ -121,7 +122,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S2 clocks</span>
+      <span class="stamp" id="stamp">S2.1 clocks</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
