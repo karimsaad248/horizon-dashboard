@@ -120,6 +120,9 @@ body[data-daynight="night"] .tile{opacity:.9}
 .wxp-dy{margin-top:6px}
 .wxd{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);padding:3px 0}
 .wxres{padding:6px 4px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px;color:var(--text)}
+.finrow{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border);font-size:16px}
+.finrow .fk{color:var(--sub)}
+.finrow .fv{color:var(--amber);font-weight:700}
 .sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   width:100%;max-width:520px;max-height:86%;overflow:auto;padding:16px 18px}
 .s-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.12em;margin-bottom:14px}
@@ -142,7 +145,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S4 weather</span>
+      <span class="stamp" id="stamp">S5 markets</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -161,8 +164,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     <div class="tiles">
       <div class="tile" id="tile-prayer"><div class="tl">Prayer</div><div class="tv" id="t-prayer">soon</div></div>
       <div class="tile" id="tile-wx"><div class="tl">Weather</div><div class="tv" id="t-weather">soon</div></div>
-      <div class="tile"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">soon</div></div>
-      <div class="tile"><div class="tl">USD</div><div class="tv" id="t-usd">soon</div></div>
+      <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">soon</div></div>
+      <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">soon</div></div>
       <div class="tile"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
       <div class="tile"><div class="tl">Alarms</div><div class="tv" id="t-alarms">soon</div></div>
     </div>
@@ -177,6 +180,14 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="sitem"><div class="sl">Gold</div><div class="sv" id="ss-gold">—</div></div>
     </div>
     <div id="ss-hint">tap anywhere to open</div>
+  </div>
+</div>
+
+<div id="fin-detail">
+  <div class="sheet">
+    <div class="s-title"><span>MARKETS · <span id="fin-cur">—</span></span><span class="s-close" id="fin-close">✕</span></div>
+    <div id="fin-body"><div class="hintline">Loading…</div></div>
+    <div class="hintline">USD rate and 24k gold per gram, in your local currency by IP (open.er-api). Updates ~30 min.</div>
   </div>
 </div>
 
@@ -246,11 +257,11 @@ body[data-daynight="night"] .tile{opacity:.9}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S4';
+  var BUILD='S5';
   var KEY='horizon_v6';
   var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
-  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={};
+  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='';
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
   function loadST(){
     ST={};for(var k in DEF){ST[k]=DEF[k];}
@@ -407,6 +418,10 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('wx-detail').addEventListener('click',function(e){if(e.target===this)closeWx();});
     el('wx-add').addEventListener('click',function(e){e.stopPropagation();searchCity();});
     el('wx-search').addEventListener('keydown',function(e){if(e.keyCode===13)searchCity();});
+    el('tile-gold').addEventListener('click',function(e){e.stopPropagation();openFin();});
+    el('tile-usd').addEventListener('click',function(e){e.stopPropagation();openFin();});
+    el('fin-close').addEventListener('click',function(e){e.stopPropagation();closeFin();});
+    el('fin-detail').addEventListener('click',function(e){if(e.target===this)closeFin();});
   }
 
   // ---- Prayer times + athan (Step 3) ----
@@ -416,10 +431,11 @@ body[data-daynight="night"] .tile{opacity:.9}
   function loadPrayer(){
     if(!window.fetch){var t0=el('t-prayer');if(t0)t0.textContent='no net';return;}
     fetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(function(g){
-      GEO={lat:g.latitude,lon:g.longitude,city:g.city,country:g.country_code,tz:g.timezone};
+      GEO={lat:g.latitude,lon:g.longitude,city:g.city,country:g.country_code,currency:g.currency,tz:g.timezone};
       var tc=el('t-city');if(tc)tc.textContent=(g.city||'');
       try{localStorage.setItem('hz_geo',JSON.stringify(GEO));}catch(e){}
       loadWeather();
+      loadFinance();
       return fetch('https://api.aladhan.com/v1/timings/'+dmy(new Date())+'?latitude='+g.latitude+'&longitude='+g.longitude+'&method=3');
     }).then(function(r){return r.json();}).then(function(j){
       var t=j&&j.data&&j.data.timings;if(!t)return;
@@ -514,6 +530,36 @@ body[data-daynight="night"] .tile{opacity:.9}
     }).catch(function(){el('wx-results').innerHTML='<div class="wxp-meta">Search failed.</div>';});
   }
 
+  // ---- Gold + USD (Step 5) ----
+  function curSym(c){var m={USD:'$',EUR:'€',GBP:'£',EGP:'E£',SAR:'﷼',AED:'د.إ',TRY:'₺',QAR:'﷼',KWD:'د.ك',JOD:'د.ا',LBP:'ل.ل',INR:'₹',PKR:'₨',BDT:'৳',IDR:'Rp',MYR:'RM',NGN:'₦',ZAR:'R',CNY:'¥',JPY:'¥',KRW:'₩',RUB:'₽',BRL:'R$',CAD:'C$',AUD:'A$',CHF:'CHF',TND:'DT',DZD:'د.ج',MAD:'DH',GHS:'₵',OMR:'ر.ع',BHD:'ف.ب',IQD:'ع.د',ILS:'₪',LKR:'Rs',PHP:'₱',THB:'฿',VND:'₫',UAH:'₴',PLN:'zł',SEK:'kr',NOK:'kr',DKK:'kr',MXN:'MX$',COP:'COP$',ARS:'AR$',PEN:'S/',CLP:'CL$'};return m[c]||c;}
+  function fmtNum(n,dp){if(n==null||isNaN(n))return'—';if(dp==null)dp=2;var s=n.toFixed(dp);var parts=s.split('.');var x=parts[0];var y=parts[1]?'.'+parts[1]:'';var rg=/(\d+)(\d{3})/;while(rg.test(x)){x=x.replace(rg,'$1'+','+'$2');}return x+y;}
+  function loadFinance(){
+    if(!window.fetch)return;
+    var gc={};try{gc=JSON.parse(localStorage.getItem('hz_geo')||'{}');}catch(e){}
+    var cur=(GEO&&GEO.currency)||gc.currency||'USD';if(!cur)cur='USD';LOCALCUR=cur;
+    var fc=el('fin-cur');if(fc)fc.textContent=cur;
+    fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){
+      if(j&&j.result==='success'&&j.rates){FIN={usd:j.rates[cur],xau:j.rates.XAU,updated:j.time_last_update_utc};try{localStorage.setItem('hz_fin',JSON.stringify(FIN));}catch(e){}renderFinance();}
+    }).catch(function(){var c=localStorage.getItem('hz_fin');if(c){try{FIN=JSON.parse(c);renderFinance();}catch(e){}}});
+  }
+  function goldGram(){if(!FIN||!FIN.xau)return null;return FIN.xau/31.1035;}
+  function finBlock(){
+    if(!FIN)return '<div class="hintline">Loading…</div>';
+    var g=goldGram();var sym=curSym(LOCALCUR);
+    var h='<div class="finrow"><span class="fk">USD → '+LOCALCUR+'</span><span class="fv">'+sym+' '+fmtNum(FIN.usd,2)+'</span></div>';
+    h+='<div class="finrow"><span class="fk">Gold 24k / gram</span><span class="fv">'+sym+' '+fmtNum(g,0)+'</span></div>';
+    h+='<div class="finrow"><span class="fk">Gold / ounce (USD)</span><span class="fv">$ '+fmtNum(FIN.xau,2)+'</span></div>';
+    return h;
+  }
+  function renderFinance(){
+    var g=goldGram();var sym=curSym(LOCALCUR);
+    var tg=el('t-gold');if(tg&&g!=null)tg.textContent=sym+' '+fmtNum(g,0);
+    var tu=el('t-usd');if(tu&&FIN&&FIN.usd!=null)tu.textContent=sym+' '+fmtNum(FIN.usd,2);
+    var det=el('fin-detail');if(det&&det.classList.contains('show'))el('fin-body').innerHTML=finBlock();
+  }
+  function openFin(){el('fin-body').innerHTML=finBlock();el('fin-detail').classList.add('show');}
+  function closeFin(){el('fin-detail').classList.remove('show');}
+
   function init(){
     loadST();
     applyTheme();
@@ -530,6 +576,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     resetIdle();
     loadPrayer();
     loadWeather();
+    loadFinance();
+    setInterval(loadFinance,1800000);
     checkUpdate();setInterval(checkUpdate,300000);
   }
   init();
