@@ -129,7 +129,7 @@ body[data-daynight="night"] #clock{font-size:22vh}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S13 unified</span>
+      <span class="stamp" id="stamp">S13a prayer</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -150,6 +150,7 @@ body[data-daynight="night"] #clock{font-size:22vh}
     <div id="worldclocks"></div>
     <div id="wxrow"></div>
     <div class="tiles">
+      <div class="tile" id="tile-prayer"><div class="tl">Prayer</div><div class="tv" id="t-prayer">—</div></div>
       <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">—</div></div>
       <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">—</div></div>
       <div class="tile" id="tile-alarms"><div class="tl">Alarms</div><div class="tv" id="t-alarms">—</div></div>
@@ -303,7 +304,7 @@ body[data-daynight="night"] #clock{font-size:22vh}
 <script>
 (function(){
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S13';
+  var BUILD='S13a';
   var KEY='horizon_v6';
   var DEF={theme:'aurora',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',lang:{ar:true,en:false,tr:true},lastSurah:1,show:{clocks:true,weather:true,markets:true,tiles:true,verse:true,month:false},jumua:{enabled:true,before:60,fired:''},athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
@@ -419,6 +420,7 @@ body[data-daynight="night"] #clock{font-size:22vh}
   function fmtCd(mins){var h=Math.floor(mins/60),m=mins%60;return h+'h '+pad(m)+'m';}
   function renderPrayer(){
     var nx=computeNext();var np=el('nextprayer');if(np&&nx)np.textContent='Next '+nx.name+' · in '+fmtCd(nx.mins);
+    var tv=el('t-prayer');if(tv&&nx)tv.textContent=nx.name+' · '+fmtCd(nx.mins);
     var det=el('prayer-detail');if(det&&det.classList.contains('show'))renderPrayerDetail();
   }
   function renderPrayerDetail(){var wrap=el('pr-list');if(!wrap||!PRAYER)return;var nm=nowMin();var html='';for(var i=0;i<PNAMES.length;i++){var n=PNAMES[i];var m=toMin(PRAYER[n]);var cls=(m!=null&&m>=nm)?' p-next':'';html+='<div class="prow'+cls+'"><span>'+n+'</span><span>'+PRAYER[n]+'</span></div>';}wrap.innerHTML=html;}
@@ -618,6 +620,7 @@ body[data-daynight="night"] #clock{font-size:22vh}
     el('gcid').addEventListener('change',function(){ST.gcalId=this.value.trim();saveST();});
     el('gkey').addEventListener('change',function(){ST.gapiKey=this.value.trim();saveST();});
     el('tile-gold').addEventListener('click',function(e){e.stopPropagation();openFin();});
+    el('tile-prayer').addEventListener('click',function(e){e.stopPropagation();openPrayer();});
     el('tile-usd').addEventListener('click',function(e){e.stopPropagation();openFin();});
     el('tile-alarms').addEventListener('click',function(e){e.stopPropagation();openAl();});
     el('tile-quran').addEventListener('click',function(e){e.stopPropagation();openQuran();});
