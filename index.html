@@ -53,8 +53,8 @@ body[data-theme="kindle"]::before{background-image:radial-gradient(circle, rgba(
 .wc .wt{font-size:30px;font-weight:300;color:var(--blue);margin-top:2px}
 .wc .wd{font-size:10px;color:var(--muted)}
 .wc-empty{display:none}
-.tiles{display:flex;flex-wrap:wrap;justify-content:center;max-width:1180px;margin-top:4px}
-.tile{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:12px 18px;margin:7px;min-width:150px;text-align:center;cursor:pointer;box-shadow:var(--cardshadow);transition:transform .12s ease,background .2s}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;max-width:1000px;width:100%;margin:14px auto 4px;padding:0 8px}
+.tile{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:14px 12px;min-width:0;text-align:center;cursor:pointer;box-shadow:var(--cardshadow);transition:transform .12s ease,background .2s}
 .tile:active{transform:scale(.97)}
 .tile .tl{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
 .tile .tv{font-size:21px;color:var(--text);margin-top:5px}
@@ -163,7 +163,7 @@ body[data-iface="frame"] #clock{font-size:9vw}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S11 interfaces</span>
+      <span class="stamp" id="stamp">S12 jumuah</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -336,6 +336,10 @@ body[data-iface="frame"] #clock{font-size:9vw}
         <button class="icon-btn" data-p="Isha">Isha</button>
       </div>
     </div>
+    <div class="row"><label>Jumu'ah reminder (Fri)</label><input type="checkbox" id="tog-jumua"></div>
+    <div class="row"><label>Remind me before prayer</label>
+      <select id="sel-jumua"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select>
+    </div>
     <div class="row" style="display:block">
       <label style="display:block;margin-bottom:6px">Weather places (current + 1)</label>
       <div id="wx-places" style="margin-bottom:6px"></div>
@@ -365,9 +369,9 @@ body[data-iface="frame"] #clock{font-size:9vw}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S11';
+  var BUILD='S12';
   var KEY='horizon_v6';
-  var DEF={theme:'aurora',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',interface:'hero',lang:{ar:true,en:true,tr:true},lastSurah:1,athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
+  var DEF={theme:'aurora',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',interface:'hero',lang:{ar:true,en:true,tr:true},lastSurah:1,jumua:{enabled:true,before:60,fired:''},athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
   var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseTr:'',verseRef:''},vhShow=0,HIJRI='',HOLIDAYS=null;
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
@@ -382,6 +386,7 @@ body[data-iface="frame"] #clock{font-size:9vw}
     if(!ST.lang)ST.lang={ar:true,en:true,tr:true};else{if(ST.lang.ar===undefined)ST.lang.ar=true;if(ST.lang.en===undefined)ST.lang.en=true;if(ST.lang.tr===undefined)ST.lang.tr=true;}
     if(!ST.lastSurah)ST.lastSurah=1;
     if(!ST.interface)ST.interface='hero';
+    if(!ST.jumua)ST.jumua={enabled:true,before:60,fired:''};else{if(ST.jumua.enabled===undefined)ST.jumua.enabled=true;if(ST.jumua.before==null)ST.jumua.before=60;if(ST.jumua.fired===undefined)ST.jumua.fired='';}
   }
   function saveST(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
 
@@ -501,6 +506,8 @@ body[data-iface="frame"] #clock{font-size:9vw}
     el('sel-ss').value=''+ST.ssTimeout;
     el('sel-iface').value=ST.interface;
     el('tog-wake').checked=!!ST.wakeLock;
+    el('tog-jumua').checked=!!ST.jumua.enabled;
+    el('sel-jumua').value=''+(ST.jumua.before||60);
     var bs=el('themes').getElementsByTagName('button');
     for(var i=0;i<bs.length;i++){bs[i].className='icon-btn'+(bs[i].getAttribute('data-th')===ST.theme?' on':'');}
     buildClockEditor();
@@ -521,6 +528,8 @@ body[data-iface="frame"] #clock{font-size:9vw}
     el('sel-ss').addEventListener('change',function(){ST.ssTimeout=parseInt(this.value,10);saveST();resetIdle();});
     el('sel-iface').addEventListener('change',function(){ST.interface=this.value;saveST();applyInterface();});
     el('tog-wake').addEventListener('change',function(){ST.wakeLock=this.checked;saveST();if(ST.wakeLock)requestWakeLock();else releaseWakeLock();});
+    el('tog-jumua').addEventListener('change',function(){ST.jumua.enabled=this.checked;saveST();});
+    el('sel-jumua').addEventListener('change',function(){ST.jumua.before=parseInt(this.value,10)||60;saveST();});
     el('add-clock').addEventListener('click',function(e){e.stopPropagation();if(ST.clocks.length>=2)return;var free=null;for(var j=0;j<CITY.length;j++){var used=false;for(var k=0;k<ST.clocks.length;k++){if(ST.clocks[k].city===CITY[j][0])used=true;}if(!used){free=CITY[j][0];break;}}ST.clocks.push({label:free,city:free,off:cityOff(free)});saveST();renderWorldClocks();buildClockEditor();});
     el('gear').addEventListener('click',function(e){e.stopPropagation();openSettings();});
     el('s-close').addEventListener('click',function(e){e.stopPropagation();closeSettings();});
@@ -600,11 +609,11 @@ body[data-iface="frame"] #clock{font-size:9vw}
     for(var i=0;i<order.length;i++){var m=toMin(PRAYER[order[i]]);if(m!=null&&m>nm){return {name:order[i],time:PRAYER[order[i]],mins:m-nm};}}
     var f=toMin(PRAYER.Fajr);return {name:'Fajr',time:PRAYER.Fajr,mins:(1440-nm)+(f||0),tomorrow:true};
   }
-  function fmtCd(mins){var h=Math.floor(mins/60),m=mins%60;return (h>0?(h+'h '):'')+m+'m';}
+  function fmtCd(mins){var h=Math.floor(mins/60),m=mins%60;return h+'h '+pad(m)+'m';}
   function renderPrayer(){
     var nx=computeNext();
     var tile=el('t-prayer');if(tile&&nx)tile.textContent=nx.name+' · '+fmtCd(nx.mins);
-    var ss=el('ss-prayer');if(ss&&nx)ss.textContent=nx.name+' '+nx.time;
+    var ss=el('ss-prayer');if(ss&&nx)ss.textContent=nx.name+' · in '+fmtCd(nx.mins);
     renderPrayerDetail();
   }
   function renderPrayerDetail(){
@@ -790,6 +799,18 @@ body[data-iface="frame"] #clock{font-size:9vw}
   function checkAlarms(){
     var now=new Date();var hm=pad(now.getHours())+':'+pad(now.getMinutes());
     for(var i=0;i<ST.alarms.length;i++){var a=ST.alarms[i];var key=a.time+'-'+now.toDateString();if(a.enabled&&a.time===hm&&a.fired!==key){a.fired=key;saveST();showAlarmModal(a);}}
+    checkJumuah();
+  }
+  function checkJumuah(){
+    if(!ST.jumua||!ST.jumua.enabled||!PRAYER)return;
+    var now=new Date();if(now.getDay()!==5)return;
+    var dm=toMin(PRAYER.Dhuhr);if(dm==null)return;
+    var target=dm-(ST.jumua.before||60);var nm=nowMin();var key=PRAYER.date;
+    if(nm>=target&&nm<target+4&&ST.jumua.fired!==key){ST.jumua.fired=key;saveST();showJumuah();}
+  }
+  function showJumuah(){
+    var dm=PRAYER&&PRAYER.Dhuhr?PRAYER.Dhuhr:'';
+    showAlarmModal({time:dm,label:"JUMU'AH · GO TO MOSQUE",sound:'athan'});
   }
 
   // ---- Quran player (Step 8) ----
