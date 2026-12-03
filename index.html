@@ -132,6 +132,23 @@ body[data-daynight="night"] .tile{opacity:.9}
 .vh-sec{padding:12px 0;border-bottom:1px solid var(--border)}
 .vh-sec .vh-ar{display:block;font-size:26px;line-height:1.9;text-align:right;margin-bottom:8px}
 .vh-sec .vh-en{display:block;font-size:14px;margin-bottom:6px}
+#al-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
+#al-detail.show{display:flex}
+.alrow{display:flex;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--border)}
+.alrow.off{opacity:.45}
+.alrow .alt{font-size:18px;color:var(--text)}
+.alrow .all2{font-size:11px;color:var(--muted);margin-left:8px}
+.alrow .alr{display:flex;align-items:center}
+.tog{width:38px;height:20px;border-radius:10px;background:var(--border);position:relative;cursor:pointer;margin:0 8px}
+.tog.on{background:var(--green)}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.tog.on::after{left:20px}
+#alarm-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:900;background:var(--bg);align-items:center;justify-content:center}
+#alarm-modal.show{display:flex}
+.am-box{text-align:center}
+.am-time{font-size:120px;font-weight:300;color:var(--amber);text-shadow:var(--glow);line-height:1}
+.am-label{font-size:22px;color:var(--text);letter-spacing:.1em;margin:16px 0 28px}
+.am-btns button{margin:0 10px;font-size:14px;padding:10px 22px}
 .sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   width:100%;max-width:520px;max-height:86%;overflow:auto;padding:16px 18px}
 .s-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.12em;margin-bottom:14px}
@@ -154,7 +171,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S6 verse</span>
+      <span class="stamp" id="stamp">S7 alarms</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -176,7 +193,8 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">soon</div></div>
       <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">soon</div></div>
       <div class="tile" id="tile-verse"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
-      <div class="tile"><div class="tl">Alarms</div><div class="tv" id="t-alarms">soon</div></div>
+      <div class="tile" id="tile-alarms"><div class="tl">Alarms</div><div class="tv" id="t-alarms">soon</div></div>
+      <div class="tile" id="tile-quran"><div class="tl">Quran</div><div class="tv" id="t-quran">soon</div></div>
     </div>
     <div id="vh"></div>
   </div>
@@ -190,6 +208,28 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="sitem"><div class="sl">Gold</div><div class="sv" id="ss-gold">—</div></div>
     </div>
     <div id="ss-hint">tap anywhere to open</div>
+  </div>
+</div>
+
+<div id="al-detail">
+  <div class="sheet">
+    <div class="s-title"><span>ALARMS</span><span class="s-close" id="al-close">✕</span></div>
+    <div id="al-list"></div>
+    <div style="display:flex;align-items:center;margin-top:12px">
+      <input type="time" id="al-time" style="background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:13px;padding:5px 6px;border-radius:var(--radius);margin-right:6px">
+      <input type="text" id="al-label" placeholder="Label" style="flex:1;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:13px;padding:5px 6px;border-radius:var(--radius);margin-right:6px;min-width:40px">
+      <select id="al-sound" style="background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:5px;border-radius:var(--radius);margin-right:6px"><option value="beep">Beep</option><option value="chime">Chime</option><option value="alert">Alert</option><option value="gentle">Gentle</option><option value="athan">Athan</option></select>
+      <button class="icon-btn" id="al-addbtn">Add</button>
+    </div>
+    <div class="hintline">Alarms ring only while the page is open (keep the wake-lock toggle on). iOS 10 can't show background notifications.</div>
+  </div>
+</div>
+
+<div id="alarm-modal">
+  <div class="am-box">
+    <div class="am-time" id="am-time">--:--</div>
+    <div class="am-label" id="am-label">Alarm</div>
+    <div class="am-btns"><button class="icon-btn" id="am-snooze">Snooze</button><button class="icon-btn" id="am-dismiss">Dismiss</button></div>
   </div>
 </div>
 
@@ -275,7 +315,7 @@ body[data-daynight="night"] .tile{opacity:.9}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S6';
+  var BUILD='S7';
   var KEY='horizon_v6';
   var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
@@ -444,6 +484,12 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('vh').addEventListener('click',function(e){e.stopPropagation();openVH();});
     el('vh-close').addEventListener('click',function(e){e.stopPropagation();closeVH();});
     el('vh-detail').addEventListener('click',function(e){if(e.target===this)closeVH();});
+    el('tile-alarms').addEventListener('click',function(e){e.stopPropagation();openAl();});
+    el('al-close').addEventListener('click',function(e){e.stopPropagation();closeAl();});
+    el('al-detail').addEventListener('click',function(e){if(e.target===this)closeAl();});
+    el('al-addbtn').addEventListener('click',function(e){e.stopPropagation();addAlarm();});
+    el('am-dismiss').addEventListener('click',function(e){e.stopPropagation();dismissAlarm();});
+    el('am-snooze').addEventListener('click',function(e){e.stopPropagation();snoozeAlarm();});
   }
 
   // ---- Prayer times + athan (Step 3) ----
@@ -628,6 +674,36 @@ body[data-daynight="night"] .tile{opacity:.9}
   function closeVH(){el('vh-detail').classList.remove('show');}
   function tickVH(){vhShow=vhShow?0:1;renderVH();}
 
+  // ---- Alarms (Step 7) ----
+  var ringer=null,lastAlarm=null,snoozeT=null;
+  function getAudioCtx(){if(!window._alarmCtx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;window._alarmCtx=new AC();}return window._alarmCtx;}
+  function tone(freq,dur,vol,st){var ctx=getAudioCtx();if(!ctx)return;try{var osc=ctx.createOscillator();var g=ctx.createGain();osc.connect(g);g.connect(ctx.destination);osc.frequency.value=freq;var t=ctx.currentTime+st;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.02);g.gain.linearRampToValueAtTime(0,t+dur-0.02);osc.start(t);osc.stop(t+dur);}catch(e){}}
+  function playAlarmSound(type){try{if(type==='athan'){playAthan();return;}if(type==='beep'){for(var i=0;i<4;i++)tone(880,0.15,0.4,i*0.3);}else if(type==='chime'){[523,659,784,1047].forEach(function(f,i){tone(f,0.4,0.3,i*0.4);});}else if(type==='alert'){for(var j=0;j<6;j++)tone(j%2?1200:800,0.1,0.4,j*0.15);}else{tone(440,1.0,0.2,0);tone(554,1.0,0.2,0.5);tone(659,1.5,0.2,1.0);}}catch(e){}}
+  function startRinger(type){stopRinger();playAlarmSound(type);ringer=setInterval(function(){playAlarmSound(type);},3500);}
+  function stopRinger(){if(ringer){clearInterval(ringer);ringer=null;}try{if(athanAudio){athanAudio.pause();athanAudio.currentTime=0;}}catch(e){}}
+  function showAlarmModal(a){lastAlarm=a;el('am-time').textContent=a.time;el('am-label').textContent=a.label||'ALARM';el('alarm-modal').classList.add('show');startRinger(a.sound||'beep');}
+  function dismissAlarm(){el('alarm-modal').classList.remove('show');stopRinger();}
+  function snoozeAlarm(){el('alarm-modal').classList.remove('show');stopRinger();if(snoozeT)clearTimeout(snoozeT);var a=lastAlarm;snoozeT=setTimeout(function(){if(a)showAlarmModal(a);},5*60000);}
+  function renderAlarms(){
+    var wrap=el('al-list');var active=0,next=null,nm=nowMin();
+    for(var i=0;i<ST.alarms.length;i++){if(ST.alarms[i].enabled){active++;var m=toMin(ST.alarms[i].time);if(m!=null){var wait=m>=nm?(m-nm):(1440-nm+m);if(next==null||wait<next)next=wait;}}}
+    var tv=el('t-alarms');if(tv)tv.textContent=active?('⏰ '+active+(next!=null?(' · '+fmtCd(next)):'')):'none';
+    if(!wrap)return;
+    if(!ST.alarms.length){wrap.innerHTML='<div class="hintline">No alarms yet — add one below.</div>';return;}
+    var h='';
+    for(var j=0;j<ST.alarms.length;j++){var a=ST.alarms[j];h+='<div class="alrow'+(a.enabled?'':' off')+'"><div><span class="alt">'+a.time+'</span><span class="all2">'+esc(a.label||'')+' · '+(a.sound||'beep')+'</span></div><div class="alr"><div class="tog'+(a.enabled?' on':'')+'" data-i="'+j+'" data-act="t"></div><button class="rm" data-i="'+j+'" data-act="d">✕</button></div></div>';}
+    wrap.innerHTML=h;
+    var ctrls=wrap.getElementsByTagName('*');
+    for(var q=0;q<ctrls.length;q++){var act=ctrls[q].getAttribute&&ctrls[q].getAttribute('data-act');if(act){(function(node){node.addEventListener('click',function(e){e.stopPropagation();var idx=parseInt(node.getAttribute('data-i'),10);if(node.getAttribute('data-act')==='t'){ST.alarms[idx].enabled=!ST.alarms[idx].enabled;}else{ST.alarms.splice(idx,1);}saveST();renderAlarms();});})(ctrls[q]);}}
+  }
+  function addAlarm(){var t=el('al-time').value;if(!t)return;ST.alarms.push({time:t,label:(el('al-label').value||'Alarm'),sound:el('al-sound').value,enabled:true,fired:''});saveST();el('al-time').value='';el('al-label').value='';renderAlarms();}
+  function openAl(){renderAlarms();el('al-detail').classList.add('show');}
+  function closeAl(){el('al-detail').classList.remove('show');}
+  function checkAlarms(){
+    var now=new Date();var hm=pad(now.getHours())+':'+pad(now.getMinutes());
+    for(var i=0;i<ST.alarms.length;i++){var a=ST.alarms[i];var key=a.time+'-'+now.toDateString();if(a.enabled&&a.time===hm&&a.fired!==key){a.fired=key;saveST();showAlarmModal(a);}}
+  }
+
   function init(){
     loadST();
     applyTheme();
@@ -647,6 +723,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     loadFinance();
     loadVerse();
     setInterval(tickVH,15000);
+    renderAlarms();
+    setInterval(checkAlarms,15000);
     setInterval(loadFinance,1800000);
     checkUpdate();setInterval(checkUpdate,300000);
   }
