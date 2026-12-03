@@ -105,6 +105,21 @@ body[data-daynight="night"] .tile{opacity:.9}
 #prayer-detail.show{display:flex}
 .prow{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--border);font-size:16px;letter-spacing:.05em}
 .prow.p-next{color:var(--amber)}
+#wx-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
+#wx-detail.show{display:flex}
+.wxp{padding:10px 0;border-bottom:1px solid var(--border)}
+.wxp-name{font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.wxp-now{display:flex;align-items:center;margin:6px 0}
+.wxp-ic{font-size:40px;margin-right:12px}
+.wxp-t{font-size:46px;font-weight:300;color:var(--text)}
+.wxp-c{font-size:14px;color:var(--sub);margin-left:12px}
+.wxp-meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+.wxp-hr{display:flex;overflow-x:auto;padding-bottom:6px}
+.wxh{min-width:46px;text-align:center;font-size:11px;color:var(--dim);margin-right:6px}
+.wxh div{margin:2px 0}
+.wxp-dy{margin-top:6px}
+.wxd{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);padding:3px 0}
+.wxres{padding:6px 4px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px;color:var(--text)}
 .sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   width:100%;max-width:520px;max-height:86%;overflow:auto;padding:16px 18px}
 .s-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.12em;margin-bottom:14px}
@@ -127,7 +142,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S3 prayer</span>
+      <span class="stamp" id="stamp">S4 weather</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -145,7 +160,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     <div id="worldclocks"></div>
     <div class="tiles">
       <div class="tile" id="tile-prayer"><div class="tl">Prayer</div><div class="tv" id="t-prayer">soon</div></div>
-      <div class="tile"><div class="tl">Weather</div><div class="tv" id="t-weather">soon</div></div>
+      <div class="tile" id="tile-wx"><div class="tl">Weather</div><div class="tv" id="t-weather">soon</div></div>
       <div class="tile"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">soon</div></div>
       <div class="tile"><div class="tl">USD</div><div class="tv" id="t-usd">soon</div></div>
       <div class="tile"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
@@ -162,6 +177,13 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="sitem"><div class="sl">Gold</div><div class="sv" id="ss-gold">—</div></div>
     </div>
     <div id="ss-hint">tap anywhere to open</div>
+  </div>
+</div>
+
+<div id="wx-detail">
+  <div class="sheet">
+    <div class="s-title"><span>WEATHER</span><span class="s-close" id="wx-close">✕</span></div>
+    <div id="wx-body"><div class="hintline">Loading weather…</div></div>
   </div>
 </div>
 
@@ -207,7 +229,16 @@ body[data-daynight="night"] .tile{opacity:.9}
         <button class="icon-btn" data-p="Isha">Isha</button>
       </div>
     </div>
-    <div class="hintline">Prayer times: Muslim World League, by your IP location, updated daily. World-clock offsets are fixed (no automatic DST); the main clock uses your device timezone and is DST-accurate. Athan needs the page open and audio unlocked (first tap). Weather/Quran arrive in later steps.</div>
+    <div class="row" style="display:block">
+      <label style="display:block;margin-bottom:6px">Weather places (current + 1)</label>
+      <div id="wx-places" style="margin-bottom:6px"></div>
+      <div style="display:flex">
+        <input type="text" id="wx-search" placeholder="Search city…" style="flex:1;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:5px 8px;border-radius:var(--radius)">
+        <button class="icon-btn" id="wx-add" style="margin-left:6px">Add</button>
+      </div>
+      <div id="wx-results"></div>
+    </div>
+    <div class="hintline">Prayer times: Muslim World League, by your IP location, updated daily. World-clock offsets are fixed (no automatic DST); the main clock uses your device timezone and is DST-accurate. Athan needs the page open and audio unlocked (first tap). Weather uses Open-Meteo. Quran/alarms arrive in later steps.</div>
   </div>
 </div>
 
@@ -215,11 +246,11 @@ body[data-daynight="night"] .tile{opacity:.9}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S3';
+  var BUILD='S4';
   var KEY='horizon_v6';
   var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
-  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null;
+  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={};
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
   function loadST(){
     ST={};for(var k in DEF){ST[k]=DEF[k];}
@@ -350,6 +381,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     for(var i=0;i<bs.length;i++){bs[i].className='icon-btn'+(bs[i].getAttribute('data-th')===ST.theme?' on':'');}
     buildClockEditor();
     refreshAthanButtons();
+    renderWxPlaces();
     el('settings').classList.add('show');
   }
   function closeSettings(){el('settings').classList.remove('show');resetIdle();}
@@ -370,6 +402,11 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('prayer-detail').addEventListener('click',function(e){if(e.target===this)closePrayer();});
     var ab=el('athan-toggles').getElementsByTagName('button');
     for(var q=0;q<ab.length;q++){ab[q].addEventListener('click',function(){var p=this.getAttribute('data-p');ST.athan[p]=!ST.athan[p];saveST();refreshAthanButtons();});}
+    el('tile-wx').addEventListener('click',function(e){e.stopPropagation();openWx();});
+    el('wx-close').addEventListener('click',function(e){e.stopPropagation();closeWx();});
+    el('wx-detail').addEventListener('click',function(e){if(e.target===this)closeWx();});
+    el('wx-add').addEventListener('click',function(e){e.stopPropagation();searchCity();});
+    el('wx-search').addEventListener('keydown',function(e){if(e.keyCode===13)searchCity();});
   }
 
   // ---- Prayer times + athan (Step 3) ----
@@ -381,6 +418,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     fetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(function(g){
       GEO={lat:g.latitude,lon:g.longitude,city:g.city,country:g.country_code,tz:g.timezone};
       var tc=el('t-city');if(tc)tc.textContent=(g.city||'');
+      try{localStorage.setItem('hz_geo',JSON.stringify(GEO));}catch(e){}
+      loadWeather();
       return fetch('https://api.aladhan.com/v1/timings/'+dmy(new Date())+'?latitude='+g.latitude+'&longitude='+g.longitude+'&method=3');
     }).then(function(r){return r.json();}).then(function(j){
       var t=j&&j.data&&j.data.timings;if(!t)return;
@@ -421,6 +460,60 @@ body[data-daynight="night"] .tile{opacity:.9}
   function unlockAudio(){try{if(!athanAudio)athanAudio=new Audio('audio/athan.mp3');athanAudio.volume=0;var p=athanAudio.play();if(p&&p.catch)p.catch(function(){});setTimeout(function(){try{athanAudio.pause();athanAudio.currentTime=0;}catch(e){}},60);}catch(e){}}
   function checkUpdate(){try{var x=new XMLHttpRequest();x.open('GET','version.txt?ts='+Date.now(),true);x.onload=function(){var v=(x.responseText||'').trim();if(v&&v!==BUILD){var tried=localStorage.getItem('hz_upd');if(tried!==v){localStorage.setItem('hz_upd',v);location.href=location.pathname+'?v='+encodeURIComponent(v);}}};x.send();}catch(e){}}
 
+  // ---- Weather (Step 4) ----
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+  function wxIcon(code){code=parseInt(code,10);if(code===0)return'☀';if(code<=2)return'🌤';if(code===3)return'☁';if(code===45||code===48)return'🌫';if(code<56)return'🌦';if(code<60)return'🌧';if(code<70)return'🌧';if(code<80)return'❄';if(code<85)return'🌦';if(code<95)return'❄';return'⛈';}
+  function wxText(code){code=parseInt(code,10);if(code===0)return'Clear';if(code===1)return'Mainly clear';if(code===2)return'Partly cloudy';if(code===3)return'Overcast';if(code===45||code===48)return'Fog';if(code<56)return'Drizzle';if(code<66)return'Rain';if(code<71)return'Snow';if(code<80)return'Rain showers';if(code<95)return'Snow';return'Thunderstorm';}
+  function fmtHour(iso){return (''+iso).slice(11,13);}
+  function fmtDay(iso){var y=+(''+iso).slice(0,4),mo=+(''+iso).slice(5,7)-1,dd=+(''+iso).slice(8,10);var D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];return D[new Date(y,mo,dd).getDay()];}
+  function fetchWx(place,key){
+    if(!window.fetch||!place||place.lat==null)return;
+    var u='https://api.open-meteo.com/v1/forecast?latitude='+place.lat+'&longitude='+place.lon+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=2';
+    fetch(u).then(function(r){return r.json();}).then(function(j){
+      var a='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+place.lat+'&longitude='+place.lon+'&current=us_aqi';
+      fetch(a).then(function(rr){return rr.json();}).then(function(aj){WX[key]={name:place.name,data:j,aqi:(aj&&aj.current&&aj.current.us_aqi!=null)?aj.current.us_aqi:null};try{var o={};o[key]=WX[key];localStorage.setItem('hz_wx',JSON.stringify(o));}catch(e){}renderWeather();},function(){WX[key]={name:place.name,data:j,aqi:null};renderWeather();});
+    }).catch(function(){var all=localStorage.getItem('hz_wx');if(all){try{var o=JSON.parse(all);if(o[key]){WX[key]=o[key];renderWeather();}}catch(e){}}});
+  }
+  function loadWeather(){
+    var cur={name:(GEO&&GEO.city)||'Current',lat:GEO&&GEO.lat,lon:GEO&&GEO.lon};
+    if(cur.lat==null){var gc=localStorage.getItem('hz_geo');if(gc){try{var g=JSON.parse(gc);cur={name:g.city||'Current',lat:g.latitude,lon:g.longitude};}catch(e){}}}
+    if(cur.lat==null){cur={name:'Cairo',lat:30.0444,lon:31.2357};}
+    fetchWx(cur,'current');
+    if(ST.wxExtra&&ST.wxExtra.lat!=null)fetchWx(ST.wxExtra,'extra');
+  }
+  function wxBlock(key){
+    var w=WX[key];if(!w||!w.data||!w.data.current)return '';
+    var cur=w.data.current;var h='<div class="wxp"><div class="wxp-name">'+esc(w.name)+'</div>';
+    h+='<div class="wxp-now"><span class="wxp-ic">'+wxIcon(cur.weather_code)+'</span><span class="wxp-t">'+Math.round(cur.temperature_2m)+'°</span><span class="wxp-c">'+wxText(cur.weather_code)+'</span></div>';
+    h+='<div class="wxp-meta">Humidity '+Math.round(cur.relative_humidity_2m)+'% · Wind '+Math.round(cur.wind_speed_10m)+' km/h'+(w.aqi!=null?(' · AQI '+w.aqi):'')+'</div>';
+    var hr=w.data.hourly;if(hr&&hr.time){var start=0,nh=pad(new Date().getHours());for(var i=0;i<hr.time.length;i++){if((''+hr.time[i]).slice(11,13)===nh){start=i;break;}}h+='<div class="wxp-hr">';var shown=0;for(var j=start;j<hr.time.length&&shown<12;j++){h+='<div class="wxh"><div>'+fmtHour(hr.time[j])+'</div><div>'+wxIcon(hr.weather_code[j])+'</div><div>'+Math.round(hr.temperature_2m[j])+'°</div></div>';shown++;}h+='</div>';}
+    var d=w.data.daily;if(d&&d.time){h+='<div class="wxp-dy">';for(var k=0;k<d.time.length&&k<5;k++){h+='<div class="wxd"><span>'+fmtDay(d.time[k])+'</span><span>'+wxIcon(d.weather_code[k])+'</span><span>'+Math.round(d.temperature_2m_max[k])+'° / '+Math.round(d.temperature_2m_min[k])+'°</span></div>';}h+='</div>';}
+    return h+'</div>';
+  }
+  function renderWeather(){
+    var c=WX.current;
+    if(c&&c.data&&c.data.current){var t=Math.round(c.data.current.temperature_2m)+'° '+wxIcon(c.data.current.weather_code);var tile=el('t-weather');if(tile)tile.textContent=t;var ss=el('ss-weather');if(ss)ss.textContent=Math.round(c.data.current.temperature_2m)+'° '+wxText(c.data.current.weather_code);}
+    var det=el('wx-detail');if(det&&det.classList.contains('show')){el('wx-body').innerHTML=(wxBlock('current')+(WX.extra?wxBlock('extra'):''))||'<div class="hintline">Loading…</div>';}
+  }
+  function openWx(){el('wx-body').innerHTML=(wxBlock('current')+(WX.extra?wxBlock('extra'):''))||'<div class="hintline">Loading weather…</div>';el('wx-detail').classList.add('show');}
+  function closeWx(){el('wx-detail').classList.remove('show');}
+  function renderWxPlaces(){
+    var wp=el('wx-places');if(!wp)return;
+    var cur=(GEO&&GEO.city)||JSON.parse(localStorage.getItem('hz_geo')||'{}').city||'Current';
+    var h='<div class="wxp-meta">Current: '+esc(cur)+' (auto)</div>';
+    if(ST.wxExtra){h+='<div class="clock-edit"><span style="flex:1">'+esc(ST.wxExtra.name)+'</span><button class="rm" id="wx-rm-extra">✕</button></div>';}
+    wp.innerHTML=h;
+    var rm=el('wx-rm-extra');if(rm)rm.addEventListener('click',function(){ST.wxExtra=null;delete WX.extra;saveST();renderWxPlaces();renderWeather();});
+  }
+  function searchCity(){
+    var q=(el('wx-search').value||'').trim();if(!q||!window.fetch)return;
+    fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6').then(function(r){return r.json();}).then(function(j){
+      var res=(j&&j.results)||[];var wrap=el('wx-results');wrap.innerHTML='';
+      res.forEach(function(rr){var div=document.createElement('div');div.className='wxres';div.textContent=rr.name+', '+(rr.country||'');div.addEventListener('click',function(){ST.wxExtra={name:rr.name,lat:rr.latitude,lon:rr.longitude};saveST();wrap.innerHTML='';el('wx-search').value='';renderWxPlaces();fetchWx(ST.wxExtra,'extra');});wrap.appendChild(div);});
+      if(!res.length)wrap.innerHTML='<div class="wxp-meta">No results.</div>';
+    }).catch(function(){el('wx-results').innerHTML='<div class="wxp-meta">Search failed.</div>';});
+  }
+
   function init(){
     loadST();
     applyTheme();
@@ -436,6 +529,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     if(ST.wakeLock)requestWakeLock();
     resetIdle();
     loadPrayer();
+    loadWeather();
     checkUpdate();setInterval(checkUpdate,300000);
   }
   init();
