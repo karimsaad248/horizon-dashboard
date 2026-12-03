@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>HORIZON // KARIM</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Amiri:wght@400;700&display=swap"></noscript>
 <style>
 /* ═══════════════ BASE ═══════════════ */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -746,6 +746,72 @@ input[type=checkbox]{accent-color:var(--amber);width:14px;height:14px;cursor:poi
 <audio id="alarm-audio" preload="none" loop></audio>
 
 <script>
+// ES5-only polyfill block, safe for Safari 10 / iOS 10. Uses only var, function, Promise and XHR.
+(function () {
+  if (!window.Promise) return; // cannot help without Promise
+  // --- fetch (XMLHttpRequest-backed) ---
+  if (!window.fetch) {
+    window.fetch = function (input, init) {
+      var url = (typeof input === 'string') ? input : (input && input.url) || String(input);
+      var method = (init && init.method) || 'GET';
+      return new Promise(function (resolve, reject) {
+        var xhr = new XMLHttpRequest();
+        try { xhr.open(method, url, true); } catch (e) { reject(e); return; }
+        xhr.responseType = 'arraybuffer';
+        if (init && init.headers) {
+          for (var k in init.headers) {
+            if (Object.prototype.hasOwnProperty.call(init.headers, k)) {
+              try { xhr.setRequestHeader(k, init.headers[k]); } catch (e2) {}
+            }
+          }
+        }
+        xhr.onload = function () {
+          var status = xhr.status === 1223 ? 204 : xhr.status;
+          var buf = xhr.response;
+          if (!buf && xhr.responseText) {
+            // fallback: convert text to bytes
+            var bytes = new Uint8Array(xhr.responseText.length);
+            for (var i = 0; i < xhr.responseText.length; i++) bytes[i] = xhr.responseText.charCodeAt(i) & 0xff;
+            buf = bytes.buffer;
+          }
+          var response = {
+            ok: status >= 200 && status < 300,
+            status: status,
+            statusText: xhr.statusText || '',
+            url: url,
+            headers: { get: function () { return null; } },
+            blob: function () { return Promise.resolve(new Blob([buf])); },
+            arrayBuffer: function () { return Promise.resolve(buf); },
+            text: function () {
+              return new Promise(function (res) {
+                var fr = new FileReader();
+                fr.onload = function () { res(fr.result); };
+                fr.onerror = function () { res(''); };
+                fr.readAsText(new Blob([buf]), 'UTF-8');
+              });
+            },
+            json: function () {
+              return response.text().then(function (t) { return JSON.parse(t); });
+            }
+          };
+          resolve(response);
+        };
+        xhr.onerror = function () { reject(new TypeError('Network request failed')); };
+        xhr.ontimeout = function () { reject(new TypeError('Network request timed out')); };
+        try { xhr.send(init && init.body ? init.body : null); } catch (e3) { reject(e3); }
+      });
+    };
+  }
+  // --- AbortController stub (fetch here ignores the signal) ---
+  if (!window.AbortController) {
+    window.AbortController = function () {
+      this.signal = { aborted: false, addEventListener: function () {}, removeEventListener: function () {} };
+    };
+    window.AbortController.prototype.abort = function () { this.signal.aborted = true; };
+  }
+})();
+
+
 var _RECITERS$find;
 function _catch(body, recover) {
   try {
