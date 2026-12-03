@@ -14,161 +14,114 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"></noscript>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:var(--bg);color:var(--text);
-  font-family:var(--font);font-size:13px;overflow:hidden;
-  transition:background .8s ease,color .5s ease}
-body{--bg:#060606;--surface:#0D0D0D;--raised:#161616;--border:#242424;
-  --red:#FF3B30;--amber:#FFB000;--green:#3BE87C;--blue:#3BB8FF;--purple:#C77DFF;--pink:#FF6B9D;
-  --muted:#4A5568;--sub:#8A8A8B;--text:#EDEDED;--dim:#B8B8B8;
-  --font:'DotGothic16','JetBrains Mono',monospace;--radius:0px;--glow:0 0 8px var(--amber)}
-body[data-theme="kindle"]{--bg:#EFE6D2;--surface:#F7F0DE;--raised:#E8DFC7;--border:#C9B892;
-  --red:#A0372C;--amber:#8B6914;--green:#3A6B35;--blue:#2E5C8A;--purple:#6B3FA0;--pink:#A0456B;
-  --muted:#8A7A60;--sub:#6B5D45;--text:#2A2418;--dim:#4A3F2E;--font:'EB Garamond',Georgia,serif;--radius:2px;--glow:none}
-body[data-theme="aurora"]{--bg:#05061A;--surface:#0B0D28;--raised:#111438;--border:#1F2258;
-  --red:#FF4D8F;--amber:#FFD60A;--green:#30FFB1;--blue:#64D2FF;--purple:#BF5AF2;--pink:#FF6BD6;
-  --muted:#3A3A6A;--sub:#8A8AC8;--text:#E0E8FF;--dim:#B0C0F0;--font:'JetBrains Mono',monospace;--radius:6px;--glow:0 0 16px var(--blue)}
-body[data-theme="sunset"]{--bg:#1A0F14;--surface:#24161E;--raised:#2F1D28;--border:#4A2E3C;
-  --red:#FF4D6D;--amber:#FF9A3C;--green:#7DE8A0;--blue:#7DB8FF;--purple:#C77DFF;--pink:#FF6BD6;
-  --muted:#6B4458;--sub:#B08098;--text:#F5E6EE;--dim:#D0B8C8;--font:'JetBrains Mono',monospace;--radius:8px;--glow:0 0 12px var(--amber)}
-/* dots background */
+html,body{width:100%;height:100%;color:var(--text);font-family:var(--font);font-size:14px;overflow:hidden}
+body{background:var(--page);background-attachment:fixed;transition:background .8s ease,color .5s ease;
+ --page:radial-gradient(1100px 620px at 15% -10%, rgba(90,200,255,0.18), transparent 60%),radial-gradient(900px 520px at 100% 0%, rgba(176,124,255,0.18), transparent 55%),linear-gradient(160deg,#0a0b16 0%,#0c0a18 60%,#0a0a12 100%);
+ --surface:rgba(255,255,255,0.06);--surface2:rgba(255,255,255,0.10);--border:rgba(255,255,255,0.14);
+ --amber:#FFC24B;--blue:#5AC8FF;--green:#43E6A0;--purple:#B07CFF;--pink:#FF77B0;--red:#FF5C5C;
+ --text:#F3F5FB;--dim:#C9CFE0;--sub:#9AA1B8;--muted:#727B97;
+ --font:'DotGothic16','JetBrains Mono',monospace;--radius:18px;--glow:0 0 30px rgba(255,194,75,0.28);
+ --cardshadow:0 10px 30px rgba(0,0,0,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body[data-theme="kindle"]{--page:radial-gradient(900px 500px at 20% 0%, #fff7e6, transparent 60%),linear-gradient(160deg,#f3ead6,#e9dcc0);--surface:rgba(255,255,255,0.55);--surface2:rgba(255,255,255,0.72);--border:rgba(120,95,45,0.25);--amber:#8B6914;--blue:#2E5C8A;--green:#3A6B35;--purple:#6B3FA0;--pink:#A0456B;--red:#A0372C;--text:#2A2418;--dim:#4A3F2E;--sub:#6B5D45;--muted:#8A7A60;--font:'EB Garamond',Georgia,serif;--glow:none;--cardshadow:0 10px 24px rgba(120,95,45,0.18)}
+body[data-theme="aurora"]{--page:radial-gradient(1000px 600px at 10% 10%, rgba(100,210,255,0.22), transparent 55%),radial-gradient(900px 600px at 90% 90%, rgba(191,90,242,0.22), transparent 55%),linear-gradient(160deg,#05061a,#0a0a28);--amber:#FFD60A;--blue:#64D2FF;--green:#30FFB1;--purple:#BF5AF2;--pink:#FF6BD6;--text:#E6ECFF;--dim:#B7C4F0;--sub:#8A93C8;--muted:#5A6396;--font:'JetBrains Mono',monospace;--glow:0 0 30px rgba(100,210,255,0.35)}
+body[data-theme="sunset"]{--page:radial-gradient(1000px 600px at 80% 5%, rgba(255,154,60,0.28), transparent 55%),radial-gradient(900px 600px at 10% 95%, rgba(255,77,109,0.22), transparent 55%),linear-gradient(160deg,#1a0f14,#241019);--amber:#FF9A3C;--blue:#7DB8FF;--green:#7DE8A0;--purple:#C77DFF;--pink:#FF6BD6;--red:#FF4D6D;--text:#F7E9F0;--dim:#D8C2CE;--sub:#B08098;--muted:#8A5F74;--font:'JetBrains Mono',monospace;--glow:0 0 26px rgba(255,154,60,0.32)}
 body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(circle,var(--dot,rgba(255,176,0,0.10)) 1px,transparent 1px);background-size:22px 22px}
-body[data-theme="kindle"]::before,body[data-theme="aurora"]::before,body[data-theme="sunset"]::before{background-image:none}
-
+ background-image:radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);background-size:26px 26px}
+body[data-theme="kindle"]::before{background-image:radial-gradient(circle, rgba(120,95,45,0.06) 1px, transparent 1px)}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:500;transition:opacity 1.2s ease}
-
 #app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding-top:26px}
-
-/* status bar */
-#statusbar{display:flex;align-items:center;justify-content:space-between;
-  padding:7px 14px;border-bottom:1px solid var(--border);background:var(--surface);
-  font-size:11px;color:var(--muted);letter-spacing:.07em}
-.seg{display:flex;align-items:center}
-.seg>*{margin:0 6px}
-.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
-.brand{color:var(--text);letter-spacing:.15em}
-.sep{color:var(--border)}
-.stamp{font-size:9px;color:var(--muted);letter-spacing:.1em}
-.date-sb{color:var(--amber)}
-.icon-btn{background:none;border:1px solid var(--border);color:var(--sub);font-family:var(--font);
-  font-size:10px;padding:3px 9px;cursor:pointer;border-radius:var(--radius);letter-spacing:.06em}
-#gear{font-size:14px;padding:8px 18px;color:var(--amber);border-color:var(--amber)}
-
-/* main dashboard */
-#main{flex:1;display:flex;flex-direction:column;padding:14px;overflow:hidden}
-#clockwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#clock{font-size:110px;font-weight:300;color:var(--amber);letter-spacing:2px;line-height:1;
-  text-shadow:var(--glow);transition:font-size .8s ease}
-#date{font-size:18px;color:var(--dim);margin-top:14px;letter-spacing:.1em}
-#tz{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.12em}
-.tiles{display:flex;flex-wrap:wrap;justify-content:center;margin-top:6px}
-.tile{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);
-  padding:8px 12px;margin:5px;min-width:96px;text-align:center;cursor:pointer}
-.tile .tl{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-.tile .tv{font-size:15px;color:var(--text);margin-top:4px}
-/* world clocks */
-#worldclocks{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 8px}
-.wc{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);
-  padding:6px 14px;margin:4px 6px;text-align:center;min-width:92px}
-.wc .wl{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
-.wc .wt{font-size:26px;font-weight:300;color:var(--blue);margin-top:2px;letter-spacing:1px}
-.wc .wd{font-size:9px;color:var(--muted);margin-top:2px}
-.wc-empty{font-size:11px;color:var(--muted);margin:2px 0 8px;text-align:center}
-.clock-edit{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
-.clock-edit input[type=text]{flex:0 0 90px;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:4px 6px;border-radius:var(--radius);margin-right:6px}
-.clock-edit select{flex:1;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:4px 6px;border-radius:var(--radius)}
-.clock-edit .rm{flex:0 0 auto;margin-left:6px;color:var(--red);background:none;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;font-family:var(--font);padding:3px 8px}
-
-/* screensaver (minimal glance) */
-#ss{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:400;background:var(--bg);
-  flex-direction:column;align-items:center;justify-content:center}
-body.ss #ss{display:flex}
-body.ss #main{visibility:hidden}
-#ss-clock{font-size:150px;font-weight:300;color:var(--amber);line-height:1;letter-spacing:3px;text-shadow:var(--glow)}
-#ss-date{font-size:20px;color:var(--dim);margin-top:16px;letter-spacing:.12em}
-#ss-row{display:flex;margin-top:26px}
-#ss-row .sitem{margin:0 16px;text-align:center}
-#ss-row .sitem .sl{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-#ss-row .sitem .sv{font-size:16px;color:var(--text);margin-top:4px}
-#ss-hint{position:absolute;bottom:22px;font-size:10px;color:var(--muted);letter-spacing:.1em}
-/* night: bigger clock, softer */
-body[data-daynight="night"] #clock{font-size:150px}
-body[data-daynight="night"] #ss-clock{font-size:190px}
-body[data-daynight="night"] .tile{opacity:.9}
-
-/* settings */
-#settings{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);
-  align-items:center;justify-content:center;padding:16px}
-#settings.show{display:flex}
-#prayer-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);
-  align-items:center;justify-content:center;padding:16px}
-#prayer-detail.show{display:flex}
-.prow{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--border);font-size:16px;letter-spacing:.05em}
-.prow.p-next{color:var(--amber)}
-#wx-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
-#wx-detail.show{display:flex}
-.wxp{padding:10px 0;border-bottom:1px solid var(--border)}
-.wxp-name{font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-.wxp-now{display:flex;align-items:center;margin:6px 0}
-.wxp-ic{font-size:40px;margin-right:12px}
-.wxp-t{font-size:46px;font-weight:300;color:var(--text)}
-.wxp-c{font-size:14px;color:var(--sub);margin-left:12px}
-.wxp-meta{font-size:11px;color:var(--muted);margin-bottom:8px}
-.wxp-hr{display:flex;overflow-x:auto;padding-bottom:6px}
-.wxh{min-width:46px;text-align:center;font-size:11px;color:var(--dim);margin-right:6px}
-.wxh div{margin:2px 0}
-.wxp-dy{margin-top:6px}
-.wxd{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);padding:3px 0}
-.wxres{padding:6px 4px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px;color:var(--text)}
-.finrow{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border);font-size:16px}
-.finrow .fk{color:var(--sub)}
-.finrow .fv{color:var(--amber);font-weight:700}
-#vh{margin:10px auto 2px;text-align:center;min-height:22px;max-width:90%;cursor:pointer;padding:6px 10px}
-.vh-ar{font-family:'Amiri','EB Garamond',serif;direction:rtl;color:var(--amber);font-size:18px;margin-right:8px}
-.vh-en{color:var(--dim);font-size:13px;font-style:italic}
-.vh-src{color:var(--muted);font-size:10px;letter-spacing:.08em}
-#vh-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
-#vh-detail.show{display:flex}
-.vh-sec{padding:12px 0;border-bottom:1px solid var(--border)}
-.vh-sec .vh-ar{display:block;font-size:26px;line-height:1.9;text-align:right;margin-bottom:8px}
-.vh-sec .vh-en{display:block;font-size:14px;margin-bottom:6px}
-#al-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
-#al-detail.show{display:flex}
-.alrow{display:flex;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--border)}
-.alrow.off{opacity:.45}
-.alrow .alt{font-size:18px;color:var(--text)}
-.alrow .all2{font-size:11px;color:var(--muted);margin-left:8px}
-.alrow .alr{display:flex;align-items:center}
-.tog{width:38px;height:20px;border-radius:10px;background:var(--border);position:relative;cursor:pointer;margin:0 8px}
-.tog.on{background:var(--green)}
-.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
-.tog.on::after{left:20px}
-#alarm-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:900;background:var(--bg);align-items:center;justify-content:center}
-#alarm-modal.show{display:flex}
-.am-box{text-align:center}
-.am-time{font-size:120px;font-weight:300;color:var(--amber);text-shadow:var(--glow);line-height:1}
-.am-label{font-size:22px;color:var(--text);letter-spacing:.1em;margin:16px 0 28px}
-.am-btns button{margin:0 10px;font-size:14px;padding:10px 22px}
-#quran-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
-#quran-detail.show{display:flex}
-.qrow{display:flex;align-items:center;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px}
-.qrow .qn{flex:1;color:var(--text)}
-.qrow.dl .qn{color:var(--green)}
-.qrow .qs{font-size:9px;color:var(--muted);margin-right:8px}
-.qrow .qb{color:var(--sub);font-size:14px;padding:0 6px}
-.qrow.cur{background:var(--raised)}
-.sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  width:100%;max-width:520px;max-height:86%;overflow:auto;padding:16px 18px}
-.s-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.12em;margin-bottom:14px}
-.s-close{cursor:pointer;color:var(--sub);font-size:16px}
-.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
-.row label{font-size:12px;color:var(--dim)}
-.row select,.row input[type=range]{background:var(--raised);color:var(--text);border:1px solid var(--border);
-  font-family:var(--font);font-size:12px;padding:4px 6px;border-radius:var(--radius)}
-.themes{display:flex;flex-wrap:wrap}
-.themes button{margin:3px}
+#statusbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;
+ border-bottom:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--sub);letter-spacing:.06em}
+.seg{display:flex;align-items:center}.seg>*{margin:0 7px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.brand{color:var(--text);letter-spacing:.18em;font-size:13px}
+.sep{color:var(--border)}.stamp{font-size:10px;color:var(--muted);letter-spacing:.1em}
+.date-sb{color:var(--amber)}.hijri-sb{color:var(--blue)}
+.icon-btn{background:var(--surface);border:1px solid var(--border);color:var(--sub);font-family:var(--font);font-size:12px;padding:6px 12px;cursor:pointer;border-radius:12px;letter-spacing:.05em}
+#gear{font-size:13px;padding:9px 20px;color:var(--amber);border-color:var(--amber)}
+#main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 18px;overflow:hidden}
+#clockwrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#clock{font-size:17vw;font-weight:300;color:var(--text);letter-spacing:2px;line-height:1;text-shadow:var(--glow)}
+#dateline{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:2.6vw}
+#date{color:var(--dim);letter-spacing:.06em}
+.dsep{color:var(--border)}
+#hijri{color:var(--amber);letter-spacing:.06em}
+#tz{font-size:1.4vw;color:var(--muted);margin-top:6px;letter-spacing:.14em}
+#worldclocks{display:flex;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.wc{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:8px 16px;margin:5px 7px;text-align:center;min-width:110px;box-shadow:var(--cardshadow)}
+.wc .wl{font-size:11px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.wc .wt{font-size:30px;font-weight:300;color:var(--blue);margin-top:2px}
+.wc .wd{font-size:10px;color:var(--muted)}
+.wc-empty{display:none}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;max-width:1180px;margin-top:4px}
+.tile{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:12px 18px;margin:7px;min-width:150px;text-align:center;cursor:pointer;box-shadow:var(--cardshadow);transition:transform .12s ease,background .2s}
+.tile:active{transform:scale(.97)}
+.tile .tl{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.tile .tv{font-size:21px;color:var(--text);margin-top:5px}
+#vh{margin:12px auto 0;text-align:center;max-width:1000px;cursor:pointer;padding:10px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--cardshadow)}
+.vh-ar{font-family:'Amiri','EB Garamond',serif;direction:rtl;color:var(--amber);font-size:24px}
+.vh-en{color:var(--dim);font-size:14px;font-style:italic}
+.vh-tr{color:var(--sub);font-size:13px}
+.vh-src{color:var(--muted);font-size:11px}
+body[data-daynight="night"] #clock{font-size:20vw}
+body[data-daynight="night"] #ss-clock{font-size:26vw}
+#ss{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:400;background:var(--page);flex-direction:column;align-items:center;justify-content:center}
+body.ss #ss{display:flex}body.ss #main{visibility:hidden}
+#ss-clock{font-size:24vw;font-weight:300;color:var(--amber);line-height:1;text-shadow:var(--glow)}
+#ss-date{font-size:3vw;color:var(--dim);margin-top:12px}
+#ss-hijri{font-size:2.4vw;color:var(--blue);margin-top:6px}
+#ss-row{display:flex;margin-top:22px}
+#ss-row .sitem{margin:0 22px;text-align:center}
+#ss-row .sitem .sl{font-size:12px;color:var(--muted);text-transform:uppercase}
+#ss-row .sitem .sv{font-size:22px;color:var(--text);margin-top:4px}
+#ss-hint{position:absolute;bottom:24px;font-size:12px;color:var(--muted)}
+#settings,#prayer-detail,#wx-detail,#fin-detail,#vh-detail,#al-detail,#quran-detail,#hol-detail,#cal-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:20px}
+#settings.show,#prayer-detail.show,#wx-detail.show,#fin-detail.show,#vh-detail.show,#al-detail.show,#quran-detail.show,#hol-detail.show,#cal-detail.show{display:flex}
+.sheet{background:var(--page);border:1px solid var(--border);border-radius:22px;width:100%;max-width:760px;max-height:88%;overflow:auto;padding:22px 26px;box-shadow:var(--cardshadow)}
+.s-title{display:flex;align-items:center;justify-content:space-between;font-size:16px;letter-spacing:.1em;margin-bottom:16px;color:var(--text)}
+.s-close{cursor:pointer;color:var(--sub);font-size:22px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.row label{font-size:15px;color:var(--dim)}
+.row select,.row input[type=range]{background:var(--surface2);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:14px;padding:6px 8px;border-radius:10px}
+.themes{display:flex;flex-wrap:wrap}.themes button{margin:4px}
 .themes button.on{border-color:var(--amber);color:var(--amber);box-shadow:var(--glow)}
-.hintline{font-size:10px;color:var(--muted);padding:8px 0}
+.hintline{font-size:12px;color:var(--muted);padding:10px 0}
+.prow{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border);font-size:18px}
+.prow.p-next{color:var(--amber)}
+.wxp{padding:12px 0;border-bottom:1px solid var(--border)}
+.wxp-name{font-size:13px;color:var(--muted);text-transform:uppercase}
+.wxp-now{display:flex;align-items:center;margin:8px 0}
+.wxp-ic{font-size:52px;margin-right:14px}
+.wxp-t{font-size:56px;font-weight:300;color:var(--text)}
+.wxp-c{font-size:16px;color:var(--sub);margin-left:14px}
+.wxp-meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+.wxp-hr{display:flex;overflow-x:auto;padding-bottom:6px}
+.wxh{min-width:56px;text-align:center;font-size:13px;color:var(--dim);margin-right:8px}
+.wxh div{margin:3px 0}
+.wxp-dy{margin-top:8px}
+.wxd{display:flex;justify-content:space-between;font-size:15px;color:var(--dim);padding:4px 0}
+.wxres{padding:10px 4px;border-bottom:1px solid var(--border);cursor:pointer;font-size:15px;color:var(--text)}
+.finrow{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--border);font-size:18px}
+.finrow .fk{color:var(--sub)}.finrow .fv{color:var(--amber);font-weight:700}
+.vh-sec{padding:14px 0;border-bottom:1px solid var(--border)}
+.vh-sec .vh-ar{display:block;font-size:30px;line-height:2;text-align:right;margin-bottom:10px}
+.vh-sec .vh-en{display:block;font-size:15px;margin-bottom:6px}
+.vh-sec .vh-tr{display:block;font-size:14px;margin-bottom:6px}
+.alrow{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border)}
+.alrow.off{opacity:.45}.alrow .alt{font-size:22px;color:var(--text)}.alrow .all2{font-size:13px;color:var(--muted);margin-left:10px}.alrow .alr{display:flex;align-items:center}
+.tog{width:46px;height:26px;border-radius:13px;background:var(--border);position:relative;cursor:pointer;margin:0 10px}
+.tog.on{background:var(--green)}.tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.tog.on::after{left:23px}
+#alarm-modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:900;background:var(--page);align-items:center;justify-content:center}
+#alarm-modal.show{display:flex}.am-box{text-align:center}.am-time{font-size:22vw;font-weight:300;color:var(--amber);text-shadow:var(--glow);line-height:1}
+.am-label{font-size:28px;color:var(--text);letter-spacing:.1em;margin:16px 0 30px}.am-btns button{margin:0 12px;font-size:18px;padding:14px 30px}
+.qrow{display:flex;align-items:center;padding:10px 4px;border-bottom:1px solid var(--border);cursor:pointer;font-size:16px}
+.qrow .qn{flex:1;color:var(--text)}.qrow.dl .qn{color:var(--green)}.qrow .qs{font-size:11px;color:var(--muted);margin-right:10px}.qrow .qb{color:var(--sub);font-size:18px;padding:0 8px}.qrow.cur{background:var(--surface2)}
+.clock-edit{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.clock-edit input[type=text]{flex:0 0 110px;background:var(--surface2);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:14px;padding:6px 8px;border-radius:10px;margin-right:8px}
+.clock-edit select{flex:1;background:var(--surface2);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:14px;padding:6px 8px;border-radius:10px}
+.clock-edit .rm{flex:0 0 auto;margin-left:8px;color:var(--red);background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:var(--font);padding:5px 10px}
+#q-now{font-size:22px}
+
 </style>
 </head>
 <body data-theme="dots" data-daynight="day">
@@ -179,7 +132,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S9 complete</span>
+      <span class="stamp" id="stamp">S10 redesign</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -193,21 +146,21 @@ body[data-daynight="night"] .tile{opacity:.9}
   <div id="main">
     <div id="clockwrap">
       <div id="clock">--:--:--</div>
-      <div id="date">—</div>
+      <div id="dateline"><span id="date">—</span><span class="dsep">·</span><span id="hijri">—</span></div>
       <div id="tz">—</div>
     </div>
     <div id="worldclocks"></div>
     <div class="tiles">
-      <div class="tile" id="tile-prayer"><div class="tl">Prayer</div><div class="tv" id="t-prayer">soon</div></div>
-      <div class="tile" id="tile-wx"><div class="tl">Weather</div><div class="tv" id="t-weather">soon</div></div>
-      <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">soon</div></div>
-      <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">soon</div></div>
-      <div class="tile" id="tile-verse"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
-      <div class="tile" id="tile-alarms"><div class="tl">Alarms</div><div class="tv" id="t-alarms">soon</div></div>
-      <div class="tile" id="tile-quran"><div class="tl">Quran</div><div class="tv" id="t-quran">soon</div></div>
+      <div class="tile" id="tile-prayer"><div class="tl">Prayer</div><div class="tv" id="t-prayer">—</div></div>
+      <div class="tile" id="tile-wx"><div class="tl">Weather</div><div class="tv" id="t-weather">—</div></div>
+      <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">—</div></div>
+      <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">—</div></div>
+      <div class="tile" id="tile-verse"><div class="tl">Verse</div><div class="tv" id="t-verse">—</div></div>
+      <div class="tile" id="tile-alarms"><div class="tl">Alarms</div><div class="tv" id="t-alarms">—</div></div>
+      <div class="tile" id="tile-quran"><div class="tl">Quran</div><div class="tv" id="t-quran">—</div></div>
       <div class="tile" id="tile-ramadan"><div class="tl">Ramadan</div><div class="tv" id="t-ramadan">—</div></div>
-      <div class="tile" id="tile-holidays"><div class="tl">Holidays</div><div class="tv" id="t-holidays">soon</div></div>
-      <div class="tile" id="tile-cal"><div class="tl">Calendar</div><div class="tv" id="t-cal">soon</div></div>
+      <div class="tile" id="tile-holidays"><div class="tl">Holidays</div><div class="tv" id="t-holidays">—</div></div>
+      <div class="tile" id="tile-cal"><div class="tl">Calendar</div><div class="tv" id="t-cal">—</div></div>
     </div>
     <div id="vh"></div>
   </div>
@@ -215,6 +168,7 @@ body[data-daynight="night"] .tile{opacity:.9}
   <div id="ss">
     <div id="ss-clock">--:--</div>
     <div id="ss-date">—</div>
+    <div id="ss-hijri">—</div>
     <div id="ss-row">
       <div class="sitem"><div class="sl">Next prayer</div><div class="sv" id="ss-prayer">—</div></div>
       <div class="sitem"><div class="sl">Weather</div><div class="sv" id="ss-weather">—</div></div>
@@ -357,6 +311,13 @@ body[data-daynight="night"] .tile{opacity:.9}
       <input type="text" id="gcid" placeholder="Client ID" style="width:100%;box-sizing:border-box;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:5px 8px;border-radius:var(--radius);margin-bottom:6px">
       <input type="text" id="gkey" placeholder="API key" style="width:100%;box-sizing:border-box;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:5px 8px;border-radius:var(--radius)">
     </div>
+    <div class="row"><label>Verse languages</label>
+      <div class="themes" id="lang-toggles">
+        <button class="icon-btn" data-l="ar">العربية</button>
+        <button class="icon-btn" data-l="en">English</button>
+        <button class="icon-btn" data-l="tr">Türkçe</button>
+      </div>
+    </div>
     <div class="hintline">Prayer times: Muslim World League, by your IP location, updated daily. World-clock offsets are fixed (no automatic DST); the main clock uses your device timezone and is DST-accurate. Athan needs the page open and audio unlocked (first tap). Weather uses Open-Meteo. Google sign-in may not work inside the iOS 10 home-screen app.</div>
   </div>
 </div>
@@ -365,11 +326,11 @@ body[data-daynight="night"] .tile{opacity:.9}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S9';
+  var BUILD='S10';
   var KEY='horizon_v6';
-  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
+  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',lang:{ar:true,en:true,tr:true},lastSurah:1,athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
-  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseRef:''},vhShow=0,HIJRI='',HOLIDAYS=null;
+  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseTr:'',verseRef:''},vhShow=0,HIJRI='',HOLIDAYS=null;
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
   function loadST(){
     ST={};for(var k in DEF){ST[k]=DEF[k];}
@@ -379,6 +340,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     if(!ST.athan)ST.athan={Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true};
     else{for(var ak in DEF.athan){if(ST.athan[ak]===undefined)ST.athan[ak]=DEF.athan[ak];}}
     if(!ST.athanFired)ST.athanFired={};
+    if(!ST.lang)ST.lang={ar:true,en:true,tr:true};else{if(ST.lang.ar===undefined)ST.lang.ar=true;if(ST.lang.en===undefined)ST.lang.en=true;if(ST.lang.tr===undefined)ST.lang.tr=true;}
+    if(!ST.lastSurah)ST.lastSurah=1;
   }
   function saveST(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
 
@@ -437,6 +400,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     var add=el('add-clock');if(add)add.disabled=(ST.clocks.length>=2);
   }
   function refreshAthanButtons(){var ab=el('athan-toggles').getElementsByTagName('button');for(var i=0;i<ab.length;i++){var p=ab[i].getAttribute('data-p');ab[i].className='icon-btn'+(ST.athan[p]?' on':'');}}
+  function refreshLangButtons(){var lb=el('lang-toggles').getElementsByTagName('button');for(var i=0;i<lb.length;i++){var l=lb[i].getAttribute('data-l');lb[i].className='icon-btn'+(ST.lang[l]?' on':'');}}
 
   function applyTheme(){document.body.setAttribute('data-theme',ST.theme);}
 
@@ -500,6 +464,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     for(var i=0;i<bs.length;i++){bs[i].className='icon-btn'+(bs[i].getAttribute('data-th')===ST.theme?' on':'');}
     buildClockEditor();
     refreshAthanButtons();
+    refreshLangButtons();
     renderWxPlaces();
     el('gcid').value=ST.gcalId||'';
     el('gkey').value=ST.gapiKey||'';
@@ -523,6 +488,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('prayer-detail').addEventListener('click',function(e){if(e.target===this)closePrayer();});
     var ab=el('athan-toggles').getElementsByTagName('button');
     for(var q=0;q<ab.length;q++){ab[q].addEventListener('click',function(){var p=this.getAttribute('data-p');ST.athan[p]=!ST.athan[p];saveST();refreshAthanButtons();});}
+    var lb=el('lang-toggles').getElementsByTagName('button');
+    for(var w=0;w<lb.length;w++){lb[w].addEventListener('click',function(){var l=this.getAttribute('data-l');ST.lang[l]=!ST.lang[l];saveST();refreshLangButtons();renderVH();});}
     el('tile-wx').addEventListener('click',function(e){e.stopPropagation();openWx();});
     el('wx-close').addEventListener('click',function(e){e.stopPropagation();closeWx();});
     el('wx-detail').addEventListener('click',function(e){if(e.target===this)closeWx();});
@@ -728,17 +695,24 @@ body[data-daynight="night"] .tile{opacity:.9}
   function loadVerse(){
     var list=DAILY_AYAH;var pick=list[dayOfYear()%list.length];var ref=pick[0]+':'+pick[1];
     var cached=null;try{cached=JSON.parse(localStorage.getItem('hz_vh')||'null');}catch(e){}
-    if(cached&&cached.ref===ref){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseRef=cached.r;renderVH();return;}
-    if(!window.fetch){if(cached){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseRef=cached.r;}renderVH();return;}
-    fetch('https://api.alquran.cloud/v1/ayah/'+ref+'/editions/quran-uthmani,en.sahih').then(function(r){return r.json();}).then(function(j){
-      var arr=j&&j.data;if(arr&&arr.length>=2){VH.verseAr=arr[0].text;VH.verseEn=arr[1].text;VH.verseRef='Qur’an '+ref;try{localStorage.setItem('hz_vh',JSON.stringify({a:VH.verseAr,e:VH.verseEn,r:VH.verseRef,ref:ref}));}catch(e){}renderVH();}
-    }).catch(function(){if(cached){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseRef=cached.r;}renderVH();});
+    if(cached&&cached.ref===ref){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseTr=cached.t;VH.verseRef=cached.r;renderVH();return;}
+    if(!window.fetch){if(cached){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseTr=cached.t;VH.verseRef=cached.r;}renderVH();return;}
+    fetch('https://api.alquran.cloud/v1/ayah/'+ref+'/editions/quran-uthmani,en.sahih,tr.diyanet').then(function(r){return r.json();}).then(function(j){
+      var arr=j&&j.data;if(arr&&arr.length>=2){VH.verseAr=arr[0].text;VH.verseEn=arr[1]&&arr[1].text||'';VH.verseTr=(arr[2]&&arr[2].text)||'';VH.verseRef='Qur’an '+ref;try{localStorage.setItem('hz_vh',JSON.stringify({a:VH.verseAr,e:VH.verseEn,t:VH.verseTr,r:VH.verseRef,ref:ref}));}catch(e){}renderVH();}
+    }).catch(function(){if(cached){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseTr=cached.t;VH.verseRef=cached.r;}renderVH();});
   }
-  function vhBody(){var hd=currentHadith();return '<div class="vh-sec"><div class="vh-ar">'+esc(VH.verseAr)+'</div><div class="vh-en">'+esc(VH.verseEn)+'</div><div class="vh-src">'+esc(VH.verseRef)+'</div></div><div class="vh-sec"><div class="vh-ar">'+esc(hd.ar)+'</div><div class="vh-en">'+esc(hd.en)+'</div><div class="vh-src">'+esc(hd.src)+'</div></div>';}
+  function vhBody(){var hd=currentHadith();var L=ST.lang;
+    var v='<div class="vh-sec">';if(L.ar)v+='<div class="vh-ar">'+esc(VH.verseAr)+'</div>';if(L.en)v+='<div class="vh-en">'+esc(VH.verseEn)+'</div>';if(L.tr&&VH.verseTr)v+='<div class="vh-tr">'+esc(VH.verseTr)+'</div>';v+='<div class="vh-src">'+esc(VH.verseRef)+'</div></div>';
+    var hh='<div class="vh-sec">';if(L.ar)hh+='<div class="vh-ar">'+esc(hd.ar)+'</div>';hh+='<div class="vh-en">'+esc(hd.en)+'</div>';hh+='<div class="vh-src">'+esc(hd.src)+'</div></div>';
+    return v+hh;
+  }
   function renderVH(){
-    var b=el('vh');
-    if(b){if(vhShow===0){b.innerHTML=(VH.verseAr||VH.verseEn)?('<span class="vh-ar">'+esc(VH.verseAr)+'</span><span class="vh-en">'+esc(VH.verseEn)+'</span>'):'<span class="vh-en">Verse of the day loading…</span>';}else{var hd=currentHadith();b.innerHTML='<span class="vh-en">'+esc(hd.en)+'</span> <span class="vh-src">— '+esc(hd.src)+'</span>';}}
-    var tv=el('t-verse');if(tv){var s=(vhShow===0&&VH.verseEn)?VH.verseEn:(vhShow===0?'soon':currentHadith().en);tv.textContent=s.length>26?(s.slice(0,26)+'…'):s;}
+    var b=el('vh');var L=ST.lang;
+    if(b){
+      if(vhShow===0){var h='';if(L.ar)h+='<div class="vh-ar">'+esc(VH.verseAr)+'</div>';if(L.en)h+='<div class="vh-en">'+esc(VH.verseEn)+'</div>';if(L.tr&&VH.verseTr)h+='<div class="vh-tr">'+esc(VH.verseTr)+'</div>';if(!h)h='<div class="vh-en">Verse of the day loading…</div>';b.innerHTML=h;}
+      else{var hd=currentHadith();var g='';if(L.ar)g+='<div class="vh-ar">'+esc(hd.ar)+'</div>';g+='<div class="vh-en">'+esc(hd.en)+'</div>';g+='<div class="vh-src">— '+esc(hd.src)+'</div>';b.innerHTML=g;}
+    }
+    var tv=el('t-verse');if(tv){var src=(vhShow===0)?(VH.verseEn||VH.verseTr||'…'):(currentHadith().en);tv.textContent=src.length>34?(src.slice(0,34)+'…'):src;}
     var det=el('vh-detail');if(det&&det.classList.contains('show'))el('vh-body').innerHTML=vhBody();
   }
   function openVH(){el('vh-body').innerHTML=vhBody();el('vh-detail').classList.add('show');}
@@ -786,7 +760,9 @@ body[data-daynight="night"] .tile{opacity:.9}
   function idbPut(obj){return new Promise(function(res){if(!mediaDB){res(false);return;}try{var tx=mediaDB.transaction('surahs','readwrite');tx.objectStore('surahs').put(obj,obj.id);tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}catch(e){res(false);}});}
   function idbDelete(id){return new Promise(function(res){if(!mediaDB){res(false);return;}try{var tx=mediaDB.transaction('surahs','readwrite');tx.objectStore('surahs').delete(id);tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}catch(e){res(false);}});}
   function idbAllKeys(){return new Promise(function(res){if(!mediaDB){res([]);return;}try{var st=mediaDB.transaction('surahs','readonly').objectStore('surahs');if(st.getAllKeys){var rq=st.getAllKeys();rq.onsuccess=function(){res(rq.result||[]);};rq.onerror=function(){res([]);};}else{var ks=[];var c=st.openCursor();c.onsuccess=function(){var cur=c.result;if(cur){ks.push(cur.key);cur.continue();}else res(ks);};c.onerror=function(){res([]);};}}catch(e){res([]);}});}
-  function playSurah(num,auto){QSURAH=num;var rec=recById(ST.reciterId);var key=rec.id+'_'+num;idbGet(key).then(function(rec2){var url=(rec2&&rec2.blob&&window.URL&&URL.createObjectURL)?URL.createObjectURL(rec2.blob):(rec.base+pad3(num)+'.mp3');QA.src=url;el('q-now').textContent=num+'. '+SURAHS[num-1];if(auto!==false){var p=QA.play();if(p&&p.catch)p.catch(function(){});}renderQuranTile();markCur();});}
+  function loadSurahSrc(num,autoplay){QSURAH=num;ST.lastSurah=num;ST.lastTime=0;saveST();var rec=recById(ST.reciterId);var key=rec.id+'_'+num;idbGet(key).then(function(rec2){var url=(rec2&&rec2.blob&&window.URL&&URL.createObjectURL)?URL.createObjectURL(rec2.blob):(rec.base+pad3(num)+'.mp3');QA.src=url;el('q-now').textContent=num+'. '+SURAHS[num-1];if(autoplay){var p=QA.play();if(p&&p.catch)p.catch(function(){});}renderQuranTile();markCur();});}
+  function playSurah(num){loadSurahSrc(num,true);}
+  function resumeSurah(){loadSurahSrc(ST.lastSurah||1,false);}
   function togglePlay(){if(!QA)return;if(QA.paused){var p=QA.play();if(p&&p.catch)p.catch(function(){});}else{QA.pause();}}
   function nextSurah(){playSurah(QSURAH>=114?1:QSURAH+1);}
   function prevSurah(){playSurah(QSURAH<=1?114:QSURAH-1);}
@@ -800,12 +776,12 @@ body[data-daynight="night"] .tile{opacity:.9}
   function buildSurahList(){idbAllKeys().then(function(keys){var cur={};keys.forEach(function(k){cur[k]=true;});var wrap=el('q-list');var h='';for(var i=1;i<=114;i++){var dl=cur[ST.reciterId+'_'+i];h+='<div class="qrow'+(dl?' dl':'')+'" data-n="'+i+'"><span class="qn">'+i+'. '+SURAHS[i-1]+'</span><span class="qs">'+(dl?'offline':'')+'</span><span class="qb" data-dl="'+i+'">'+(dl?'✕':'⬇')+'</span></div>';}wrap.innerHTML=h;markCur();});}
   function renderQuranTile(){var tv=el('t-quran');if(tv)tv.textContent=QSURAH+' '+SURAHS[QSURAH-1];}
   function openQuran(){el('quran-detail').classList.add('show');buildSurahList();}
-  function closeQuran(){el('quran-detail').classList.remove('show');}
+  function closeQuran(){try{if(QA){QA.pause();ST.lastTime=Math.floor(QA.currentTime||0);saveST();}}catch(e){}el('quran-detail').classList.remove('show');}
   function buildReciterSel(){var sel=el('q-reciter');var h='';for(var i=0;i<RECITERS.length;i++){h+='<option value="'+RECITERS[i].id+'"'+(RECITERS[i].id===ST.reciterId?' selected':'')+'>'+esc(RECITERS[i].name)+'</option>';}sel.innerHTML=h;}
 
   // ---- Extras: Hijri, Ramadan, Holidays, Google Calendar (Step 9) ----
   var RAMADAN_STARTS=['2025-03-01','2026-02-18','2027-02-08','2028-01-28','2029-01-16','2030-01-06','2031-12-26','2032-12-14'];
-  function renderHijri(){var hb=el('hijri-sb');if(!hb)return;var h=HIJRI||localStorage.getItem('hz_hijri')||'';hb.textContent=h||'—';}
+  function renderHijri(){var h=HIJRI||localStorage.getItem('hz_hijri')||'';var hb=el('hijri-sb');if(hb)hb.textContent=h||'—';var hj=el('hijri');if(hj)hj.textContent=h||'—';var sh=el('ss-hijri');if(sh)sh.textContent=h||'';}
   function renderRamadan(){var tv=el('t-ramadan');if(!tv)return;var now=new Date();now.setHours(0,0,0,0);var nextS=null,active=false;for(var i=0;i<RAMADAN_STARTS.length;i++){var ds=new Date(RAMADAN_STARTS[i]);var end=new Date(ds);end.setDate(end.getDate()+29);if(now>=ds&&now<=end){active=true;nextS=ds;break;}if(ds>now){nextS=ds;break;}}if(active){tv.textContent='Day '+(Math.floor((now-nextS)/86400000)+1);}else if(nextS){tv.textContent=Math.ceil((nextS-now)/86400000)+'d';}else{tv.textContent='—';}}
   function loadHolidays(){var g={};try{g=JSON.parse(localStorage.getItem('hz_geo')||'{}');}catch(e){}var cc=(GEO&&GEO.country)||g.country||'EG';var yr=new Date().getFullYear();if(!window.fetch)return;fetch('https://date.nager.at/api/v4/PublicHolidays/'+yr+'/'+cc).then(function(r){return r.json();}).then(function(a){HOLIDAYS=Object.prototype.toString.call(a)==='[object Array]'?a:[];try{localStorage.setItem('hz_hol',JSON.stringify(HOLIDAYS));}catch(e){}renderHolidays();}).catch(function(){var c=localStorage.getItem('hz_hol');if(c){try{HOLIDAYS=JSON.parse(c);renderHolidays();}catch(e){}}});}
   function renderHolidays(){var now=new Date();now.setHours(0,0,0,0);var list=(HOLIDAYS||[]).filter(function(h){return h.date&&new Date(h.date)>=now;}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,7);var tv=el('t-holidays');if(tv&&list[0])tv.textContent=list[0].date.slice(8,10)+' '+MONS[+list[0].date.slice(5,7)-1].slice(0,3);var body=el('hol-body');if(body){if(!list.length){body.innerHTML='<div class="hintline">No upcoming holidays found.</div>';}else{var h='';for(var i=0;i<list.length;i++){var d=list[i].date;h+='<div class="prow"><span>'+esc(list[i].localName||list[i].name)+'</span><span>'+fmtDay(d)+' · '+d.slice(8,10)+' '+MONS[+d.slice(5,7)-1].slice(0,3)+'</span></div>';}body.innerHTML=h;}}var hc=el('hol-country');if(hc)hc.textContent=((GEO&&GEO.country)||'');}
@@ -829,8 +805,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     setInterval(scheduleAthan,30000);
     wireSettings();
     QA=el('q-audio');
-    if(QA){QA.addEventListener('play',function(){el('q-play').textContent='❚❚';});QA.addEventListener('pause',function(){el('q-play').textContent='▶';});QA.addEventListener('timeupdate',updateQuranUI);QA.addEventListener('loadedmetadata',updateQuranUI);QA.addEventListener('ended',nextSurah);QA.addEventListener('error',function(){el('q-play').textContent='▶';});}
-    buildReciterSel();renderQuranTile();
+    if(QA){QA.addEventListener('play',function(){el('q-play').textContent='❚❚';});QA.addEventListener('pause',function(){el('q-play').textContent='▶';});QA.addEventListener('timeupdate',updateQuranUI);QA.addEventListener('loadedmetadata',function(){updateQuranUI();try{if(ST.lastTime>5&&QSURAH===ST.lastSurah){QA.currentTime=ST.lastTime;}}catch(e){}});QA.addEventListener('ended',nextSurah);QA.addEventListener('error',function(){el('q-play').textContent='▶';});}
+    buildReciterSel();renderQuranTile();resumeSurah();
     openMediaDB().then(function(){buildSurahList();},function(){});
     ['click','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,onInteract,false);});
     if(ST.wakeLock)requestWakeLock();
