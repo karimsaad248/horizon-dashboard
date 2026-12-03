@@ -1,4 +1,4 @@
-const CACHE = 'horizon-v2';
+const CACHE = 'horizon-v3';
 const ASSETS = [
   './',
   './index.html',
