@@ -9,78 +9,270 @@
 <meta name="theme-color" content="#0A0A0A"/>
 <link rel="manifest" href="manifest.json"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
-<title>HORIZON // CLOCK</title>
-<link rel="preload" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&display=swap"></noscript>
+<title>HORIZON</title>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=DotGothic16&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"></noscript>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#060606;color:#EDEDED;
-  font-family:'DotGothic16','JetBrains Mono',monospace;font-size:13px;overflow:hidden}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);
+  font-family:var(--font);font-size:13px;overflow:hidden;
+  transition:background .8s ease,color .5s ease}
+body{--bg:#060606;--surface:#0D0D0D;--raised:#161616;--border:#242424;
+  --red:#FF3B30;--amber:#FFB000;--green:#3BE87C;--blue:#3BB8FF;--purple:#C77DFF;--pink:#FF6B9D;
+  --muted:#4A5568;--sub:#8A8A8B;--text:#EDEDED;--dim:#B8B8B8;
+  --font:'DotGothic16','JetBrains Mono',monospace;--radius:0px;--glow:0 0 8px var(--amber)}
+body[data-theme="kindle"]{--bg:#EFE6D2;--surface:#F7F0DE;--raised:#E8DFC7;--border:#C9B892;
+  --red:#A0372C;--amber:#8B6914;--green:#3A6B35;--blue:#2E5C8A;--purple:#6B3FA0;--pink:#A0456B;
+  --muted:#8A7A60;--sub:#6B5D45;--text:#2A2418;--dim:#4A3F2E;--font:'EB Garamond',Georgia,serif;--radius:2px;--glow:none}
+body[data-theme="aurora"]{--bg:#05061A;--surface:#0B0D28;--raised:#111438;--border:#1F2258;
+  --red:#FF4D8F;--amber:#FFD60A;--green:#30FFB1;--blue:#64D2FF;--purple:#BF5AF2;--pink:#FF6BD6;
+  --muted:#3A3A6A;--sub:#8A8AC8;--text:#E0E8FF;--dim:#B0C0F0;--font:'JetBrains Mono',monospace;--radius:6px;--glow:0 0 16px var(--blue)}
+body[data-theme="sunset"]{--bg:#1A0F14;--surface:#24161E;--raised:#2F1D28;--border:#4A2E3C;
+  --red:#FF4D6D;--amber:#FF9A3C;--green:#7DE8A0;--blue:#7DB8FF;--purple:#C77DFF;--pink:#FF6BD6;
+  --muted:#6B4458;--sub:#B08098;--text:#F5E6EE;--dim:#D0B8C8;--font:'JetBrains Mono',monospace;--radius:8px;--glow:0 0 12px var(--amber)}
+/* dots background */
 body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(circle, rgba(255,176,0,0.10) 1px, transparent 1px);
-  background-size:22px 22px}
-#app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100%}
+  background-image:radial-gradient(circle,var(--dot,rgba(255,176,0,0.10)) 1px,transparent 1px);background-size:22px 22px}
+body[data-theme="kindle"]::before,body[data-theme="aurora"]::before,body[data-theme="sunset"]::before{background-image:none}
+
+#dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:500;transition:opacity 1.2s ease}
+
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%}
+
 /* status bar */
 #statusbar{display:flex;align-items:center;justify-content:space-between;
-  padding:7px 14px;border-bottom:1px solid #242424;background:#0D0D0D;
-  font-size:11px;color:#4A5568;letter-spacing:0.07em}
+  padding:7px 14px;border-bottom:1px solid var(--border);background:var(--surface);
+  font-size:11px;color:var(--muted);letter-spacing:.07em}
 .seg{display:flex;align-items:center}
-.seg > *{margin:0 6px}
-.live-dot{width:6px;height:6px;border-radius:50%;background:#3BE87C;
-  box-shadow:0 0 6px #3BE87C;display:inline-block}
-.brand{color:#EDEDED;letter-spacing:0.15em}
-.sep{color:#242424}
-.stamp{font-size:9px;color:#4A5568;letter-spacing:0.1em}
-.date-sb{color:#FFB000}
-/* clock */
+.seg>*{margin:0 6px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.brand{color:var(--text);letter-spacing:.15em}
+.sep{color:var(--border)}
+.stamp{font-size:9px;color:var(--muted);letter-spacing:.1em}
+.date-sb{color:var(--amber)}
+.icon-btn{background:none;border:1px solid var(--border);color:var(--sub);font-family:var(--font);
+  font-size:10px;padding:3px 9px;cursor:pointer;border-radius:var(--radius);letter-spacing:.06em}
+
+/* main dashboard */
+#main{flex:1;display:flex;flex-direction:column;padding:14px;overflow:hidden}
 #clockwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#clock{font-size:120px;font-weight:300;color:#FFB000;letter-spacing:2px;
-  text-shadow:0 0 24px rgba(255,176,0,0.35);line-height:1}
-#date{font-size:20px;color:#B8B8B8;margin-top:18px;letter-spacing:0.1em}
-#tz{font-size:11px;color:#4A5568;margin-top:10px;letter-spacing:0.12em}
-@media (max-width:640px){#clock{font-size:64px}#date{font-size:15px}}
+#clock{font-size:110px;font-weight:300;color:var(--amber);letter-spacing:2px;line-height:1;
+  text-shadow:var(--glow);transition:font-size .8s ease}
+#date{font-size:18px;color:var(--dim);margin-top:14px;letter-spacing:.1em}
+#tz{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.12em}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.tile{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);
+  padding:8px 12px;margin:5px;min-width:96px;text-align:center;cursor:pointer}
+.tile .tl{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.tile .tv{font-size:15px;color:var(--text);margin-top:4px}
+
+/* screensaver (minimal glance) */
+#ss{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:400;background:var(--bg);
+  flex-direction:column;align-items:center;justify-content:center}
+body.ss #ss{display:flex}
+body.ss #main{visibility:hidden}
+#ss-clock{font-size:150px;font-weight:300;color:var(--amber);line-height:1;letter-spacing:3px;text-shadow:var(--glow)}
+#ss-date{font-size:20px;color:var(--dim);margin-top:16px;letter-spacing:.12em}
+#ss-row{display:flex;margin-top:26px}
+#ss-row .sitem{margin:0 16px;text-align:center}
+#ss-row .sitem .sl{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+#ss-row .sitem .sv{font-size:16px;color:var(--text);margin-top:4px}
+#ss-hint{position:absolute;bottom:22px;font-size:10px;color:var(--muted);letter-spacing:.1em}
+/* night: bigger clock, softer */
+body[data-daynight="night"] #clock{font-size:150px}
+body[data-daynight="night"] #ss-clock{font-size:190px}
+body[data-daynight="night"] .tile{opacity:.9}
+
+/* settings */
+#settings{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);
+  align-items:center;justify-content:center;padding:16px}
+#settings.show{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  width:100%;max-width:520px;max-height:86%;overflow:auto;padding:16px 18px}
+.s-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.12em;margin-bottom:14px}
+.s-close{cursor:pointer;color:var(--sub);font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.row label{font-size:12px;color:var(--dim)}
+.row select,.row input[type=range]{background:var(--raised);color:var(--text);border:1px solid var(--border);
+  font-family:var(--font);font-size:12px;padding:4px 6px;border-radius:var(--radius)}
+.themes{display:flex;flex-wrap:wrap}
+.themes button{margin:3px}
+.themes button.on{border-color:var(--amber);color:var(--amber);box-shadow:var(--glow)}
+.hintline{font-size:10px;color:var(--muted);padding:8px 0}
 </style>
 </head>
-<body>
+<body data-theme="dots" data-daynight="day">
+<div id="dim"></div>
 <div id="app">
   <div id="statusbar">
     <div class="seg">
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp">MINI v1</span>
+      <span class="stamp" id="stamp">SHELL v1</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
+      <span class="sep">|</span>
+      <button class="icon-btn" id="gear">SETTINGS</button>
     </div>
   </div>
-  <div id="clockwrap">
-    <div id="clock">--:--:--</div>
-    <div id="date">—</div>
-    <div id="tz">—</div>
+
+  <div id="main">
+    <div id="clockwrap">
+      <div id="clock">--:--:--</div>
+      <div id="date">—</div>
+      <div id="tz">—</div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="tl">Prayer</div><div class="tv" id="t-prayer">soon</div></div>
+      <div class="tile"><div class="tl">Weather</div><div class="tv" id="t-weather">soon</div></div>
+      <div class="tile"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">soon</div></div>
+      <div class="tile"><div class="tl">USD</div><div class="tv" id="t-usd">soon</div></div>
+      <div class="tile"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
+      <div class="tile"><div class="tl">Alarms</div><div class="tv" id="t-alarms">soon</div></div>
+    </div>
+  </div>
+
+  <div id="ss">
+    <div id="ss-clock">--:--</div>
+    <div id="ss-date">—</div>
+    <div id="ss-row">
+      <div class="sitem"><div class="sl">Next prayer</div><div class="sv" id="ss-prayer">—</div></div>
+      <div class="sitem"><div class="sl">Weather</div><div class="sv" id="ss-weather">—</div></div>
+      <div class="sitem"><div class="sl">Gold</div><div class="sv" id="ss-gold">—</div></div>
+    </div>
+    <div id="ss-hint">tap anywhere to open</div>
   </div>
 </div>
+
+<div id="settings">
+  <div class="sheet">
+    <div class="s-title"><span>HORIZON SETTINGS</span><span class="s-close" id="s-close">✕</span></div>
+    <div class="row"><label>Theme</label>
+      <div class="themes" id="themes">
+        <button class="icon-btn" data-th="dots">dots</button>
+        <button class="icon-btn" data-th="kindle">kindle</button>
+        <button class="icon-btn" data-th="aurora">aurora</button>
+        <button class="icon-btn" data-th="sunset">sunset</button>
+      </div>
+    </div>
+    <div class="row"><label>Day / Night</label>
+      <select id="sel-dn"><option value="auto">Auto (sunset/sunrise)</option><option value="day">Always day</option><option value="night">Always night</option></select>
+    </div>
+    <div class="row"><label>Night dim</label><input type="range" id="rng-dim" min="0" max="60" step="5"></div>
+    <div class="row"><label>Screensaver after</label>
+      <select id="sel-ss"><option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">Never</option></select>
+    </div>
+    <div class="row"><label>Keep awake (for alarms)</label><input type="checkbox" id="tog-wake"></div>
+    <div class="hintline">Clocks, weather places, Quran and prayer settings arrive in the next steps. Night mode dims the display and enlarges the clock; on iOS the iPad's own brightness setting controls the backlight.</div>
+  </div>
+</div>
+
 <script>
 (function(){
-  var clock=document.getElementById('clock');
-  var date=document.getElementById('date');
-  var tz=document.getElementById('tz');
-  var dateSb=document.getElementById('date-sb');
+  var KEY='horizon_v6';
+  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,alarms:[]};
+  var ST;
+  function loadST(){
+    ST={};for(var k in DEF){ST[k]=DEF[k];}
+    try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){for(var k2 in s){ST[k2]=s[k2];}}}catch(e){}
+    if(!ST.alarms)ST.alarms=[];
+  }
+  function saveST(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
+
+  var el=function(id){return document.getElementById(id);};
+  var clock=el('clock'),date=el('date'),tz=el('tz'),dateSb=el('date-sb');
+  var ssClock=el('ss-clock'),ssDate=el('ss-date'),dim=el('dim');
+  var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function pad(n){return n<10?('0'+n):(''+n);}
+
+  function applyTheme(){document.body.setAttribute('data-theme',ST.theme);}
+
+  // Day/Night. Auto currently uses a time heuristic; replaced by sunset/sunrise from prayer times in Step 3.
+  function computeNight(){
+    if(ST.dnMode==='day')return false;
+    if(ST.dnMode==='night')return true;
+    var h=new Date().getHours();
+    return (h<6||h>=19);
+  }
+  function applyDayNight(){
+    var night=computeNight();
+    document.body.setAttribute('data-daynight',night?'night':'day');
+    dim.style.opacity=night?(ST.nightDim/100):0;
+  }
+
   function tick(){
     var d=new Date();
-    var hh=pad(d.getHours()), mm=pad(d.getMinutes()), ss=pad(d.getSeconds());
-    clock.textContent=hh+':'+mm+':'+ss;
-    var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    var mons=['January','February','March','April','May','June','July','August','September','October','November','December'];
-    date.textContent=days[d.getDay()]+', '+d.getDate()+' '+mons[d.getMonth()]+' '+d.getFullYear();
-    dateSb.textContent=pad(d.getDate())+' '+mons[d.getMonth()].slice(0,3).toUpperCase()+' '+d.getFullYear();
-    var off=-d.getTimezoneOffset();
-    var sign=off>=0?'+':'-'; var ah=pad(Math.floor(Math.abs(off)/60)); var am=pad(Math.abs(off)%60);
-    tz.textContent='UTC'+sign+ah+':'+am;
+    var t=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+    clock.textContent=t;
+    ssClock.textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+    var ds=DAYS[d.getDay()]+', '+d.getDate()+' '+MONS[d.getMonth()]+' '+d.getFullYear();
+    date.textContent=ds;
+    ssDate.textContent=ds;
+    dateSb.textContent=pad(d.getDate())+' '+MONS[d.getMonth()].slice(0,3).toUpperCase()+' '+d.getFullYear();
+    var off=-d.getTimezoneOffset();var sign=off>=0?'+':'-';
+    tz.textContent='UTC'+sign+pad(Math.floor(Math.abs(off)/60))+':'+pad(Math.abs(off)%60);
   }
-  tick();
-  setInterval(tick,1000);
+
+  // Idle -> screensaver
+  var idleT=null,ssOn=false;
+  function goSS(){ssOn=true;document.body.classList.add('ss');}
+  function goMain(){ssOn=false;document.body.classList.remove('ss');resetIdle();}
+  function resetIdle(){
+    if(idleT)clearTimeout(idleT);
+    if(ST.ssTimeout>0){idleT=setTimeout(goSS,ST.ssTimeout*1000);}
+  }
+  function onInteract(){if(ssOn){goMain();}else{resetIdle();}}
+
+  // Wake lock (kept awake so alarms can fire later)
+  var wl=null;
+  function requestWakeLock(){
+    if(!ST.wakeLock)return;
+    if(!('wakeLock' in navigator))return;
+    try{navigator.wakeLock.request('screen').then(function(s){wl=s;wl.addEventListener('release',function(){wl=null;});}).catch(function(){});}catch(e){}
+  }
+  function releaseWakeLock(){if(wl){try{wl.release();}catch(e){}wl=null;}}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&ST.wakeLock)requestWakeLock();});
+
+  // Settings
+  function openSettings(){
+    el('sel-dn').value=ST.dnMode;
+    el('rng-dim').value=ST.nightDim;
+    el('sel-ss').value=''+ST.ssTimeout;
+    el('tog-wake').checked=!!ST.wakeLock;
+    var bs=el('themes').getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){bs[i].className='icon-btn'+(bs[i].getAttribute('data-th')===ST.theme?' on':'');}
+    el('settings').classList.add('show');
+  }
+  function closeSettings(){el('settings').classList.remove('show');resetIdle();}
+
+  function wireSettings(){
+    var bs=el('themes').getElementsByTagName('button');
+    for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){ST.theme=this.getAttribute('data-th');saveST();applyTheme();openSettings();});}
+    el('sel-dn').addEventListener('change',function(){ST.dnMode=this.value;saveST();applyDayNight();});
+    el('rng-dim').addEventListener('change',function(){ST.nightDim=parseInt(this.value,10)||0;saveST();applyDayNight();});
+    el('sel-ss').addEventListener('change',function(){ST.ssTimeout=parseInt(this.value,10);saveST();resetIdle();});
+    el('tog-wake').addEventListener('change',function(){ST.wakeLock=this.checked;saveST();if(ST.wakeLock)requestWakeLock();else releaseWakeLock();});
+    el('gear').addEventListener('click',function(e){e.stopPropagation();openSettings();});
+    el('s-close').addEventListener('click',function(e){e.stopPropagation();closeSettings();});
+    el('settings').addEventListener('click',function(e){if(e.target===this)closeSettings();});
+  }
+
+  function init(){
+    loadST();
+    applyTheme();
+    applyDayNight();
+    tick();
+    setInterval(tick,1000);
+    setInterval(applyDayNight,60000);
+    wireSettings();
+    ['click','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,onInteract,false);});
+    if(ST.wakeLock)requestWakeLock();
+    resetIdle();
+  }
+  init();
 })();
 </script>
 </body>
