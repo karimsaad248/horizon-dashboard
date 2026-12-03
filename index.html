@@ -65,6 +65,18 @@ body[data-theme="kindle"]::before,body[data-theme="aurora"]::before,body[data-th
   padding:8px 12px;margin:5px;min-width:96px;text-align:center;cursor:pointer}
 .tile .tl{font-size:9px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 .tile .tv{font-size:15px;color:var(--text);margin-top:4px}
+/* world clocks */
+#worldclocks{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 8px}
+.wc{border:1px solid var(--border);background:var(--surface);border-radius:var(--radius);
+  padding:6px 14px;margin:4px 6px;text-align:center;min-width:92px}
+.wc .wl{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.wc .wt{font-size:26px;font-weight:300;color:var(--blue);margin-top:2px;letter-spacing:1px}
+.wc .wd{font-size:9px;color:var(--muted);margin-top:2px}
+.wc-empty{font-size:11px;color:var(--muted);margin:2px 0 8px;text-align:center}
+.clock-edit{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.clock-edit input[type=text]{flex:0 0 90px;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:4px 6px;border-radius:var(--radius);margin-right:6px}
+.clock-edit select{flex:1;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:4px 6px;border-radius:var(--radius)}
+.clock-edit .rm{flex:0 0 auto;margin-left:6px;color:var(--red);background:none;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;font-family:var(--font);padding:3px 8px}
 
 /* screensaver (minimal glance) */
 #ss{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:400;background:var(--bg);
@@ -109,7 +121,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">SHELL v1</span>
+      <span class="stamp" id="stamp">S2 clocks</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -124,6 +136,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div id="date">—</div>
       <div id="tz">—</div>
     </div>
+    <div id="worldclocks"></div>
     <div class="tiles">
       <div class="tile"><div class="tl">Prayer</div><div class="tv" id="t-prayer">soon</div></div>
       <div class="tile"><div class="tl">Weather</div><div class="tv" id="t-weather">soon</div></div>
@@ -165,19 +178,25 @@ body[data-daynight="night"] .tile{opacity:.9}
       <select id="sel-ss"><option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option><option value="0">Never</option></select>
     </div>
     <div class="row"><label>Keep awake (for alarms)</label><input type="checkbox" id="tog-wake"></div>
-    <div class="hintline">Clocks, weather places, Quran and prayer settings arrive in the next steps. Night mode dims the display and enlarges the clock; on iOS the iPad's own brightness setting controls the backlight.</div>
+    <div class="row" style="display:block">
+      <label style="display:block;margin-bottom:6px">World clocks (max 2 extra)</label>
+      <div id="clock-edit"></div>
+      <button class="icon-btn" id="add-clock" style="margin-top:8px">+ Add clock</button>
+    </div>
+    <div class="hintline">Weather places, Quran and prayer settings arrive in the next steps. World-clock offsets are fixed (no automatic DST); the big main clock uses your device timezone and is DST-accurate. Night mode dims the display and enlarges the clock; on iOS the iPad's own brightness setting controls the backlight.</div>
   </div>
 </div>
 
 <script>
 (function(){
   var KEY='horizon_v6';
-  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,alarms:[]};
+  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[]};
   var ST;
   function loadST(){
     ST={};for(var k in DEF){ST[k]=DEF[k];}
     try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){for(var k2 in s){ST[k2]=s[k2];}}}catch(e){}
     if(!ST.alarms)ST.alarms=[];
+    if(!ST.clocks||Object.prototype.toString.call(ST.clocks)!=='[object Array]')ST.clocks=[];
   }
   function saveST(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
 
@@ -187,6 +206,54 @@ body[data-daynight="night"] .tile{opacity:.9}
   var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var MONS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function pad(n){return n<10?('0'+n):(''+n);}
+
+  // Curated city -> fixed UTC offset (minutes). No DST (Safari 10 lacks timeZone support).
+  var CITY=[['London',0],['Paris',60],['Berlin',60],['Rome',60],['Madrid',60],['Amsterdam',60],['Zurich',60],['Vienna',60],['Lagos',60],['Casablanca',60],['Algiers',60],['Tunis',60],['Cairo',120],['Beirut',120],['Athens',120],['Helsinki',120],['Amman',180],['Jerusalem',180],['Tel Aviv',180],['Riyadh',180],['Doha',180],['Kuwait',180],['Baghdad',180],['Istanbul',180],['Moscow',180],['Nairobi',180],['Addis Ababa',180],['Tehran',210],['Dubai',240],['Abu Dhabi',240],['Muscat',240],['Baku',240],['Kabul',270],['Karachi',300],['Tashkent',300],['Delhi',330],['Kolkata',330],['Colombo',330],['Dhaka',360],['Almaty',360],['Bangkok',420],['Jakarta',420],['Singapore',480],['Kuala Lumpur',480],['Beijing',480],['Shanghai',480],['Hong Kong',480],['Taipei',480],['Manila',480],['Perth',480],['Seoul',540],['Tokyo',540],['Osaka',540],['Sydney',600],['Melbourne',600],['Brisbane',600],['Auckland',720],['Honolulu',-600],['Anchorage',-540],['Los Angeles',-480],['Vancouver',-480],['Denver',-420],['Phoenix',-420],['Chicago',-360],['Mexico City',-360],['New York',-300],['Toronto',-300],['Miami',-300],['Bogota',-300],['Lima',-300],['Santiago',-240],['Caracas',-240],['Sao Paulo',-180],['Buenos Aires',-180]];
+  function cityOff(name){for(var i=0;i<CITY.length;i++){if(CITY[i][0]===name)return CITY[i][1];}return 0;}
+  function timeForOff(offMin){var now=new Date();var d=new Date(now.getTime()+(offMin+now.getTimezoneOffset())*60000);return {h:d.getHours(),m:d.getMinutes(),day:d.getDay()};}
+
+  var wcRefs=[];
+  function renderWorldClocks(){
+    var wrap=el('worldclocks');wcRefs=[];
+    if(!ST.clocks.length){wrap.innerHTML='<div class="wc-empty">No extra clocks yet — add up to 2 in Settings.</div>';return;}
+    wrap.innerHTML='';
+    for(var i=0;i<ST.clocks.length;i++){
+      var c=ST.clocks[i];var off=(typeof c.off==='number')?c.off:cityOff(c.city);
+      var box=document.createElement('div');box.className='wc';
+      var lab=document.createElement('div');lab.className='wl';lab.textContent=(c.label||c.city||'City');
+      var tm=document.createElement('div');tm.className='wt';tm.textContent='--:--';
+      var dy=document.createElement('div');dy.className='wd';
+      box.appendChild(lab);box.appendChild(tm);box.appendChild(dy);wrap.appendChild(box);
+      wcRefs.push({t:tm,d:dy,off:off});
+    }
+  }
+  function updateWorldClocks(){
+    var today=new Date().getDay();
+    for(var i=0;i<wcRefs.length;i++){
+      var r=wcRefs[i];var tt=timeForOff(r.off);
+      r.t.textContent=pad(tt.h)+':'+pad(tt.m);
+      var diff=tt.day-today;if(diff<0)diff+=7;if(diff>3)diff-=7;
+      r.d.textContent=diff===0?'today':(diff>0?('+'+diff+'d'):diff+'d');
+    }
+  }
+  function buildClockEditor(){
+    var wrap=el('clock-edit');if(!wrap)return;wrap.innerHTML='';
+    for(var i=0;i<ST.clocks.length;i++){
+      (function(i){
+        var c=ST.clocks[i];
+        var row=document.createElement('div');row.className='clock-edit';
+        var inp=document.createElement('input');inp.type='text';inp.value=c.label||'';inp.setAttribute('placeholder',c.city||'Label');
+        var sel=document.createElement('select');
+        for(var j=0;j<CITY.length;j++){var o=document.createElement('option');o.value=CITY[j][0];o.textContent=CITY[j][0];if(CITY[j][0]===c.city)o.selected=true;sel.appendChild(o);}
+        var rm=document.createElement('button');rm.className='rm';rm.textContent='✕';
+        inp.addEventListener('change',function(){ST.clocks[i].label=this.value;saveST();renderWorldClocks();});
+        sel.addEventListener('change',function(){ST.clocks[i].city=this.value;ST.clocks[i].off=cityOff(this.value);saveST();renderWorldClocks();buildClockEditor();});
+        rm.addEventListener('click',function(e){e.stopPropagation();ST.clocks.splice(i,1);saveST();renderWorldClocks();buildClockEditor();});
+        row.appendChild(inp);row.appendChild(sel);row.appendChild(rm);wrap.appendChild(row);
+      })(i);
+    }
+    var add=el('add-clock');if(add)add.disabled=(ST.clocks.length>=2);
+  }
 
   function applyTheme(){document.body.setAttribute('data-theme',ST.theme);}
 
@@ -214,6 +281,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     dateSb.textContent=pad(d.getDate())+' '+MONS[d.getMonth()].slice(0,3).toUpperCase()+' '+d.getFullYear();
     var off=-d.getTimezoneOffset();var sign=off>=0?'+':'-';
     tz.textContent='UTC'+sign+pad(Math.floor(Math.abs(off)/60))+':'+pad(Math.abs(off)%60);
+    updateWorldClocks();
   }
 
   // Idle -> screensaver
@@ -244,6 +312,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('tog-wake').checked=!!ST.wakeLock;
     var bs=el('themes').getElementsByTagName('button');
     for(var i=0;i<bs.length;i++){bs[i].className='icon-btn'+(bs[i].getAttribute('data-th')===ST.theme?' on':'');}
+    buildClockEditor();
     el('settings').classList.add('show');
   }
   function closeSettings(){el('settings').classList.remove('show');resetIdle();}
@@ -255,6 +324,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('rng-dim').addEventListener('change',function(){ST.nightDim=parseInt(this.value,10)||0;saveST();applyDayNight();});
     el('sel-ss').addEventListener('change',function(){ST.ssTimeout=parseInt(this.value,10);saveST();resetIdle();});
     el('tog-wake').addEventListener('change',function(){ST.wakeLock=this.checked;saveST();if(ST.wakeLock)requestWakeLock();else releaseWakeLock();});
+    el('add-clock').addEventListener('click',function(e){e.stopPropagation();if(ST.clocks.length>=2)return;var free=null;for(var j=0;j<CITY.length;j++){var used=false;for(var k=0;k<ST.clocks.length;k++){if(ST.clocks[k].city===CITY[j][0])used=true;}if(!used){free=CITY[j][0];break;}}ST.clocks.push({label:free,city:free,off:cityOff(free)});saveST();renderWorldClocks();buildClockEditor();});
     el('gear').addEventListener('click',function(e){e.stopPropagation();openSettings();});
     el('s-close').addEventListener('click',function(e){e.stopPropagation();closeSettings();});
     el('settings').addEventListener('click',function(e){if(e.target===this)closeSettings();});
@@ -264,6 +334,7 @@ body[data-daynight="night"] .tile{opacity:.9}
     loadST();
     applyTheme();
     applyDayNight();
+    renderWorldClocks();
     tick();
     setInterval(tick,1000);
     setInterval(applyDayNight,60000);
