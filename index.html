@@ -179,10 +179,12 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S8 quran</span>
+      <span class="stamp" id="stamp">S9 complete</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
+      <span class="sep">|</span>
+      <span class="date-sb" id="hijri-sb">—</span>
       <span class="sep">|</span>
       <button class="icon-btn" id="gear">SETTINGS</button>
     </div>
@@ -203,6 +205,9 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="tile" id="tile-verse"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
       <div class="tile" id="tile-alarms"><div class="tl">Alarms</div><div class="tv" id="t-alarms">soon</div></div>
       <div class="tile" id="tile-quran"><div class="tl">Quran</div><div class="tv" id="t-quran">soon</div></div>
+      <div class="tile" id="tile-ramadan"><div class="tl">Ramadan</div><div class="tv" id="t-ramadan">—</div></div>
+      <div class="tile" id="tile-holidays"><div class="tl">Holidays</div><div class="tv" id="t-holidays">soon</div></div>
+      <div class="tile" id="tile-cal"><div class="tl">Calendar</div><div class="tv" id="t-cal">soon</div></div>
     </div>
     <div id="vh"></div>
   </div>
@@ -216,6 +221,20 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="sitem"><div class="sl">Gold</div><div class="sv" id="ss-gold">—</div></div>
     </div>
     <div id="ss-hint">tap anywhere to open</div>
+  </div>
+</div>
+
+<div id="hol-detail">
+  <div class="sheet">
+    <div class="s-title"><span>HOLIDAYS · <span id="hol-country">—</span></span><span class="s-close" id="hol-close">✕</span></div>
+    <div id="hol-body"><div class="hintline">Loading…</div></div>
+    <div class="hintline">Public holidays by your country (date.nager.at).</div>
+  </div>
+</div>
+<div id="cal-detail">
+  <div class="sheet">
+    <div class="s-title"><span>AGENDA</span><span class="s-close" id="cal-close">✕</span></div>
+    <div id="cal-body"><div class="hintline">Add your Google Client ID and API key in Settings to show events.</div></div>
   </div>
 </div>
 
@@ -333,7 +352,12 @@ body[data-daynight="night"] .tile{opacity:.9}
       </div>
       <div id="wx-results"></div>
     </div>
-    <div class="hintline">Prayer times: Muslim World League, by your IP location, updated daily. World-clock offsets are fixed (no automatic DST); the main clock uses your device timezone and is DST-accurate. Athan needs the page open and audio unlocked (first tap). Weather uses Open-Meteo. Quran/alarms arrive in later steps.</div>
+    <div class="row" style="display:block">
+      <label style="display:block;margin-bottom:6px">Google Calendar (optional)</label>
+      <input type="text" id="gcid" placeholder="Client ID" style="width:100%;box-sizing:border-box;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:5px 8px;border-radius:var(--radius);margin-bottom:6px">
+      <input type="text" id="gkey" placeholder="API key" style="width:100%;box-sizing:border-box;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:5px 8px;border-radius:var(--radius)">
+    </div>
+    <div class="hintline">Prayer times: Muslim World League, by your IP location, updated daily. World-clock offsets are fixed (no automatic DST); the main clock uses your device timezone and is DST-accurate. Athan needs the page open and audio unlocked (first tap). Weather uses Open-Meteo. Google sign-in may not work inside the iOS 10 home-screen app.</div>
   </div>
 </div>
 
@@ -341,11 +365,11 @@ body[data-daynight="night"] .tile{opacity:.9}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S8';
+  var BUILD='S9';
   var KEY='horizon_v6';
-  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
+  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
-  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseRef:''},vhShow=0;
+  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseRef:''},vhShow=0,HIJRI='',HOLIDAYS=null;
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
   function loadST(){
     ST={};for(var k in DEF){ST[k]=DEF[k];}
@@ -477,6 +501,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     buildClockEditor();
     refreshAthanButtons();
     renderWxPlaces();
+    el('gcid').value=ST.gcalId||'';
+    el('gkey').value=ST.gapiKey||'';
     el('settings').classList.add('show');
   }
   function closeSettings(){el('settings').classList.remove('show');resetIdle();}
@@ -526,6 +552,14 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('q-dlall').addEventListener('click',function(e){e.stopPropagation();downloadAllSurahs();});
     el('q-seek').addEventListener('change',function(){try{QA.currentTime=parseInt(this.value,10)||0;}catch(e){}});
     el('q-list').addEventListener('click',function(e){var b=e.target;if(b.getAttribute&&b.getAttribute('data-dl')){e.stopPropagation();var n=parseInt(b.getAttribute('data-dl'),10);if(b.textContent==='✕'){removeSurah(n);}else{b.textContent='…';downloadSurah(n).then(function(){buildSurahList();});}return;}var row=b;if(row&&row.className.indexOf('qrow')<0&&row.parentNode)row=row.parentNode;if(row&&row.getAttribute&&row.getAttribute('data-n')){e.stopPropagation();playSurah(parseInt(row.getAttribute('data-n'),10));}});
+    el('gcid').addEventListener('change',function(){ST.gcalId=this.value.trim();saveST();});
+    el('gkey').addEventListener('change',function(){ST.gapiKey=this.value.trim();saveST();});
+    el('tile-holidays').addEventListener('click',function(e){e.stopPropagation();openHol();});
+    el('hol-close').addEventListener('click',function(e){e.stopPropagation();closeHol();});
+    el('hol-detail').addEventListener('click',function(e){if(e.target===this)closeHol();});
+    el('tile-cal').addEventListener('click',function(e){e.stopPropagation();openCal();});
+    el('cal-close').addEventListener('click',function(e){e.stopPropagation();closeCal();});
+    el('cal-detail').addEventListener('click',function(e){if(e.target===this)closeCal();});
   }
 
   // ---- Prayer times + athan (Step 3) ----
@@ -545,8 +579,9 @@ body[data-daynight="night"] .tile{opacity:.9}
       var t=j&&j.data&&j.data.timings;if(!t)return;
       PRAYER={Fajr:t.Fajr,Sunrise:t.Sunrise,Dhuhr:t.Dhuhr,Asr:t.Asr,Maghrib:t.Maghrib,Isha:t.Isha,date:dmy(new Date())};
       SUNRISE_MIN=toMin(t.Sunrise);SUNSET_MIN=toMin(t.Maghrib);
-      try{localStorage.setItem('hz_prayer',JSON.stringify(PRAYER));}catch(e){}
-      applyDayNight();renderPrayer();
+      var hj=j.data.meta&&j.data.meta.hijri;if(hj){HIJRI=hj.day+' '+((hj.month&&hj.month.en)||'')+' '+hj.year+' AH';}
+      try{localStorage.setItem('hz_prayer',JSON.stringify(PRAYER));localStorage.setItem('hz_hijri',HIJRI);}catch(e){}
+      applyDayNight();renderPrayer();renderHijri();renderRamadan();loadHolidays();
     }).catch(function(){
       var p=localStorage.getItem('hz_prayer');if(p){try{PRAYER=JSON.parse(p);SUNRISE_MIN=toMin(PRAYER.Sunrise);SUNSET_MIN=toMin(PRAYER.Maghrib);renderPrayer();}catch(e){}}
     });
@@ -768,6 +803,20 @@ body[data-daynight="night"] .tile{opacity:.9}
   function closeQuran(){el('quran-detail').classList.remove('show');}
   function buildReciterSel(){var sel=el('q-reciter');var h='';for(var i=0;i<RECITERS.length;i++){h+='<option value="'+RECITERS[i].id+'"'+(RECITERS[i].id===ST.reciterId?' selected':'')+'>'+esc(RECITERS[i].name)+'</option>';}sel.innerHTML=h;}
 
+  // ---- Extras: Hijri, Ramadan, Holidays, Google Calendar (Step 9) ----
+  var RAMADAN_STARTS=['2025-03-01','2026-02-18','2027-02-08','2028-01-28','2029-01-16','2030-01-06','2031-12-26','2032-12-14'];
+  function renderHijri(){var hb=el('hijri-sb');if(!hb)return;var h=HIJRI||localStorage.getItem('hz_hijri')||'';hb.textContent=h||'—';}
+  function renderRamadan(){var tv=el('t-ramadan');if(!tv)return;var now=new Date();now.setHours(0,0,0,0);var nextS=null,active=false;for(var i=0;i<RAMADAN_STARTS.length;i++){var ds=new Date(RAMADAN_STARTS[i]);var end=new Date(ds);end.setDate(end.getDate()+29);if(now>=ds&&now<=end){active=true;nextS=ds;break;}if(ds>now){nextS=ds;break;}}if(active){tv.textContent='Day '+(Math.floor((now-nextS)/86400000)+1);}else if(nextS){tv.textContent=Math.ceil((nextS-now)/86400000)+'d';}else{tv.textContent='—';}}
+  function loadHolidays(){var g={};try{g=JSON.parse(localStorage.getItem('hz_geo')||'{}');}catch(e){}var cc=(GEO&&GEO.country)||g.country||'EG';var yr=new Date().getFullYear();if(!window.fetch)return;fetch('https://date.nager.at/api/v4/PublicHolidays/'+yr+'/'+cc).then(function(r){return r.json();}).then(function(a){HOLIDAYS=Object.prototype.toString.call(a)==='[object Array]'?a:[];try{localStorage.setItem('hz_hol',JSON.stringify(HOLIDAYS));}catch(e){}renderHolidays();}).catch(function(){var c=localStorage.getItem('hz_hol');if(c){try{HOLIDAYS=JSON.parse(c);renderHolidays();}catch(e){}}});}
+  function renderHolidays(){var now=new Date();now.setHours(0,0,0,0);var list=(HOLIDAYS||[]).filter(function(h){return h.date&&new Date(h.date)>=now;}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,7);var tv=el('t-holidays');if(tv&&list[0])tv.textContent=list[0].date.slice(8,10)+' '+MONS[+list[0].date.slice(5,7)-1].slice(0,3);var body=el('hol-body');if(body){if(!list.length){body.innerHTML='<div class="hintline">No upcoming holidays found.</div>';}else{var h='';for(var i=0;i<list.length;i++){var d=list[i].date;h+='<div class="prow"><span>'+esc(list[i].localName||list[i].name)+'</span><span>'+fmtDay(d)+' · '+d.slice(8,10)+' '+MONS[+d.slice(5,7)-1].slice(0,3)+'</span></div>';}body.innerHTML=h;}}var hc=el('hol-country');if(hc)hc.textContent=((GEO&&GEO.country)||'');}
+  function openHol(){renderHolidays();el('hol-detail').classList.add('show');}
+  function closeHol(){el('hol-detail').classList.remove('show');}
+  var gapiReady=false;
+  function ensureGapi(cb){if(window.gapi&&gapiReady){cb();return;}var s=document.createElement('script');s.src='https://apis.google.com/js/api.js';s.onload=function(){try{gapi.load('client',function(){gapi.client.init({apiKey:ST.gapiKey,clientId:ST.gcalId,discoveryDocs:['https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest'],scope:'https://www.googleapis.com/auth/calendar.readonly'}).then(function(){gapiReady=true;cb();},function(){el('cal-body').innerHTML='<div class="hintline">Google init failed — check keys.</div>';});});}catch(e){el('cal-body').innerHTML='<div class="hintline">gapi error.</div>';}};s.onerror=function(){el('cal-body').innerHTML='<div class="hintline">Could not load Google API (offline/blocked).</div>';};document.head.appendChild(s);}
+  function loadCalendar(){var body=el('cal-body');if(!body)return;if(!ST.gcalId||!ST.gapiKey){body.innerHTML='<div class="hintline">Add your Google Client ID and API key in Settings to show events.</div>';return;}body.innerHTML='<div class="hintline">Connecting…</div>';ensureGapi(function(){var auth2=gapi.auth2.getAuthInstance();function list(){gapi.client.calendar.events.list({calendarId:'primary',timeMin:new Date().toISOString(),maxResults:10,singleEvents:true,orderBy:'startTime'}).then(function(r){var evs=(r.result&&r.result.items)||[];if(!evs.length){body.innerHTML='<div class="hintline">No upcoming events.</div>';return;}var h='';for(var i=0;i<evs.length;i++){var st=evs[i].start&&(evs[i].start.dateTime||evs[i].start.date);var d=st?new Date(st):null;h+='<div class="prow"><span>'+esc(evs[i].summary||'(no title)')+'</span><span>'+(d?(fmtDay(st)+' '+pad(d.getHours())+':'+pad(d.getMinutes())):'—')+'</span></div>';}body.innerHTML=h;});}if(auth2&&auth2.isSignedIn.get()){list();}else if(auth2){auth2.signIn().then(list,function(){body.innerHTML='<div class="hintline">Sign-in unavailable in this app.</div>';});}else{body.innerHTML='<div class="hintline">Google sign-in unavailable.</div>';}});}
+  function openCal(){loadCalendar();el('cal-detail').classList.add('show');}
+  function closeCal(){el('cal-detail').classList.remove('show');}
+
   function init(){
     loadST();
     applyTheme();
@@ -793,6 +842,9 @@ body[data-daynight="night"] .tile{opacity:.9}
     setInterval(tickVH,15000);
     renderAlarms();
     setInterval(checkAlarms,15000);
+    renderHijri();
+    renderRamadan();
+    setInterval(renderRamadan,3600000);
     setInterval(loadFinance,1800000);
     checkUpdate();setInterval(checkUpdate,300000);
   }
