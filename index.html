@@ -123,6 +123,15 @@ body[data-daynight="night"] .tile{opacity:.9}
 .finrow{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border);font-size:16px}
 .finrow .fk{color:var(--sub)}
 .finrow .fv{color:var(--amber);font-weight:700}
+#vh{margin:10px auto 2px;text-align:center;min-height:22px;max-width:90%;cursor:pointer;padding:6px 10px}
+.vh-ar{font-family:'Amiri','EB Garamond',serif;direction:rtl;color:var(--amber);font-size:18px;margin-right:8px}
+.vh-en{color:var(--dim);font-size:13px;font-style:italic}
+.vh-src{color:var(--muted);font-size:10px;letter-spacing:.08em}
+#vh-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
+#vh-detail.show{display:flex}
+.vh-sec{padding:12px 0;border-bottom:1px solid var(--border)}
+.vh-sec .vh-ar{display:block;font-size:26px;line-height:1.9;text-align:right;margin-bottom:8px}
+.vh-sec .vh-en{display:block;font-size:14px;margin-bottom:6px}
 .sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   width:100%;max-width:520px;max-height:86%;overflow:auto;padding:16px 18px}
 .s-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.12em;margin-bottom:14px}
@@ -145,7 +154,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S5 markets</span>
+      <span class="stamp" id="stamp">S6 verse</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -166,9 +175,10 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="tile" id="tile-wx"><div class="tl">Weather</div><div class="tv" id="t-weather">soon</div></div>
       <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">soon</div></div>
       <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">soon</div></div>
-      <div class="tile"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
+      <div class="tile" id="tile-verse"><div class="tl">Verse</div><div class="tv" id="t-verse">soon</div></div>
       <div class="tile"><div class="tl">Alarms</div><div class="tv" id="t-alarms">soon</div></div>
     </div>
+    <div id="vh"></div>
   </div>
 
   <div id="ss">
@@ -180,6 +190,14 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="sitem"><div class="sl">Gold</div><div class="sv" id="ss-gold">—</div></div>
     </div>
     <div id="ss-hint">tap anywhere to open</div>
+  </div>
+</div>
+
+<div id="vh-detail">
+  <div class="sheet">
+    <div class="s-title"><span>VERSE &amp; HADITH OF THE DAY</span><span class="s-close" id="vh-close">✕</span></div>
+    <div id="vh-body"><div class="hintline">Loading…</div></div>
+    <div class="hintline">Verse: alquran.cloud (cached for offline). Hadith: built-in collection, rotates daily.</div>
   </div>
 </div>
 
@@ -257,11 +275,11 @@ body[data-daynight="night"] .tile{opacity:.9}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S5';
+  var BUILD='S6';
   var KEY='horizon_v6';
   var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
-  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='';
+  var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseRef:''},vhShow=0;
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
   function loadST(){
     ST={};for(var k in DEF){ST[k]=DEF[k];}
@@ -422,6 +440,10 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('tile-usd').addEventListener('click',function(e){e.stopPropagation();openFin();});
     el('fin-close').addEventListener('click',function(e){e.stopPropagation();closeFin();});
     el('fin-detail').addEventListener('click',function(e){if(e.target===this)closeFin();});
+    el('tile-verse').addEventListener('click',function(e){e.stopPropagation();openVH();});
+    el('vh').addEventListener('click',function(e){e.stopPropagation();openVH();});
+    el('vh-close').addEventListener('click',function(e){e.stopPropagation();closeVH();});
+    el('vh-detail').addEventListener('click',function(e){if(e.target===this)closeVH();});
   }
 
   // ---- Prayer times + athan (Step 3) ----
@@ -560,6 +582,52 @@ body[data-daynight="night"] .tile{opacity:.9}
   function openFin(){el('fin-body').innerHTML=finBlock();el('fin-detail').classList.add('show');}
   function closeFin(){el('fin-detail').classList.remove('show');}
 
+  // ---- Verse & Hadith (Step 6) ----
+  var HADITHS=[
+    {ar:'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',en:'Actions are judged by intentions, and every person will get what they intended.',src:'Bukhari 1 · Muslim 1907'},
+    {ar:'الدِّينُ النَّصِيحَةُ',en:'The religion is sincere advice.',src:'Muslim 55'},
+    {ar:'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',en:'Whoever believes in Allah and the Last Day, let him speak good or remain silent.',src:'Bukhari 6018 · Muslim 47'},
+    {ar:'لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',en:'None of you truly believes until he loves for his brother what he loves for himself.',src:'Bukhari 13 · Muslim 45'},
+    {ar:'اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ',en:'Fear Allah wherever you are, follow a bad deed with a good one to erase it, and treat people with good character.',src:'Tirmidhi 1987'},
+    {ar:'مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ طَرِيقًا إِلَى الْجَنَّةِ',en:'Whoever treads a path seeking knowledge, Allah will make easy for him a path to Paradise.',src:'Muslim 2699'},
+    {ar:'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ',en:'The Muslim is the one from whose tongue and hand the Muslims are safe.',src:'Bukhari 10 · Muslim 40'},
+    {ar:'الطُّهُورُ شَطْرُ الإِيمَانِ',en:'Cleanliness is half of faith.',src:'Muslim 223'},
+    {ar:'أَفْضَلُ عِبَادَةِ أُمَّتِي الدُّعَاءُ',en:'The most excellent worship of my ummah is supplication (du’a).',src:'Tirmidhi 3371 · Muslim 2600'},
+    {ar:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',en:'The best of you are those who learn the Quran and teach it.',src:'Bukhari 5027'},
+    {ar:'اللَّهُ لَطِيفٌ يُحِبُّ اللُّطْفَ',en:'Allah is Gentle and loves gentleness.',src:'Muslim 2594'},
+    {ar:'الْمُؤْمِنُ لِلْمُؤْمِنِ كَالْبُنْيَانِ يَشُدُّ بَعْضُهُ بَعْضًا',en:'The believer to the believer is like a building, each part strengthening the other.',src:'Bukhari 481 · Muslim 2585'},
+    {ar:'أَدِّ الأَمَانَةَ إِلَى مَنِ ائْتَمَنَكَ',en:'Fulfil the trust to one who trusts you.',src:'Abu Dawud 3535 · Tirmidhi 1770'},
+    {ar:'الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ',en:'A good word is charity.',src:'Bukhari 2989 · Muslim 1009'},
+    {ar:'مَنْ كَانَ فِي حَاجَةِ أَخِيهِ كَانَ اللَّهُ فِي حَاجَتِهِ',en:'Whoever meets the need of his brother, Allah will meet his need.',src:'Bukhari 6951 · Muslim 2580'},
+    {ar:'لاَ تَحَاسَدُوا وَلاَ تَنَاجَشُوا',en:'Do not envy one another, and do not outbid one another.',src:'Bukhari 6083 · Muslim 2564'},
+    {ar:'الْحَجُّ الْمَبْرُورُ لَيْسَ لَهُ جَزَاءٌ إِلاَّ الْجَنَّةُ',en:'An accepted Hajj has no reward except Paradise.',src:'Bukhari 1773 · Muslim 1349'},
+    {ar:'أَكْمَلُ الْمُؤْمِنِينَ إِيمَانًا أَحْسَنُهُمْ خُلُقًا',en:'The most complete believers in faith are those best in character.',src:'Abu Dawud 4682 · Tirmidhi 1162'},
+    {ar:'الْحَلاَوَةُ تُذْهِبُ الْحَسَرَاتِ',en:'Sweetness (kindness) removes regrets.',src:'Tirmidhi 1991'},
+    {ar:'إِنَّ اللَّهَ يُلْهِمُ الْحِكْمَةَ مَنْ شَاءَ',en:'Verily Allah inspires wisdom to whom He wills.',src:'Bukhari 7251 · Muslim 2585'}
+  ];
+  var DAILY_AYAH=[[2,152],[2,186],[2,286],[3,139],[3,159],[4,128],[5,8],[7,199],[9,40],[9,128],[11,112],[13,28],[14,7],[16,97],[17,80],[18,28],[21,90],[22,78],[24,35],[25,74],[28,83],[29,69],[30,21],[31,22],[33,35],[35,10],[39,53],[40,60],[47,21],[48,29],[49,13],[55,60],[56,83],[57,20],[62,10],[65,3],[67,2],[76,30],[78,40],[94,6]];
+  function dayOfYear(){var n=new Date();var s=new Date(n.getFullYear(),0,0);return Math.floor((n-s)/86400000);}
+  function currentHadith(){return HADITHS[dayOfYear()%HADITHS.length];}
+  function loadVerse(){
+    var list=DAILY_AYAH;var pick=list[dayOfYear()%list.length];var ref=pick[0]+':'+pick[1];
+    var cached=null;try{cached=JSON.parse(localStorage.getItem('hz_vh')||'null');}catch(e){}
+    if(cached&&cached.ref===ref){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseRef=cached.r;renderVH();return;}
+    if(!window.fetch){if(cached){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseRef=cached.r;}renderVH();return;}
+    fetch('https://api.alquran.cloud/v1/ayah/'+ref+'/editions/quran-uthmani,en.sahih').then(function(r){return r.json();}).then(function(j){
+      var arr=j&&j.data;if(arr&&arr.length>=2){VH.verseAr=arr[0].text;VH.verseEn=arr[1].text;VH.verseRef='Qur’an '+ref;try{localStorage.setItem('hz_vh',JSON.stringify({a:VH.verseAr,e:VH.verseEn,r:VH.verseRef,ref:ref}));}catch(e){}renderVH();}
+    }).catch(function(){if(cached){VH.verseAr=cached.a;VH.verseEn=cached.e;VH.verseRef=cached.r;}renderVH();});
+  }
+  function vhBody(){var hd=currentHadith();return '<div class="vh-sec"><div class="vh-ar">'+esc(VH.verseAr)+'</div><div class="vh-en">'+esc(VH.verseEn)+'</div><div class="vh-src">'+esc(VH.verseRef)+'</div></div><div class="vh-sec"><div class="vh-ar">'+esc(hd.ar)+'</div><div class="vh-en">'+esc(hd.en)+'</div><div class="vh-src">'+esc(hd.src)+'</div></div>';}
+  function renderVH(){
+    var b=el('vh');
+    if(b){if(vhShow===0){b.innerHTML=(VH.verseAr||VH.verseEn)?('<span class="vh-ar">'+esc(VH.verseAr)+'</span><span class="vh-en">'+esc(VH.verseEn)+'</span>'):'<span class="vh-en">Verse of the day loading…</span>';}else{var hd=currentHadith();b.innerHTML='<span class="vh-en">'+esc(hd.en)+'</span> <span class="vh-src">— '+esc(hd.src)+'</span>';}}
+    var tv=el('t-verse');if(tv){var s=(vhShow===0&&VH.verseEn)?VH.verseEn:(vhShow===0?'soon':currentHadith().en);tv.textContent=s.length>26?(s.slice(0,26)+'…'):s;}
+    var det=el('vh-detail');if(det&&det.classList.contains('show'))el('vh-body').innerHTML=vhBody();
+  }
+  function openVH(){el('vh-body').innerHTML=vhBody();el('vh-detail').classList.add('show');}
+  function closeVH(){el('vh-detail').classList.remove('show');}
+  function tickVH(){vhShow=vhShow?0:1;renderVH();}
+
   function init(){
     loadST();
     applyTheme();
@@ -577,6 +645,8 @@ body[data-daynight="night"] .tile{opacity:.9}
     loadPrayer();
     loadWeather();
     loadFinance();
+    loadVerse();
+    setInterval(tickVH,15000);
     setInterval(loadFinance,1800000);
     checkUpdate();setInterval(checkUpdate,300000);
   }
