@@ -149,6 +149,14 @@ body[data-daynight="night"] .tile{opacity:.9}
 .am-time{font-size:120px;font-weight:300;color:var(--amber);text-shadow:var(--glow);line-height:1}
 .am-label{font-size:22px;color:var(--text);letter-spacing:.1em;margin:16px 0 28px}
 .am-btns button{margin:0 10px;font-size:14px;padding:10px 22px}
+#quran-detail{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:600;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px}
+#quran-detail.show{display:flex}
+.qrow{display:flex;align-items:center;padding:7px 4px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px}
+.qrow .qn{flex:1;color:var(--text)}
+.qrow.dl .qn{color:var(--green)}
+.qrow .qs{font-size:9px;color:var(--muted);margin-right:8px}
+.qrow .qb{color:var(--sub);font-size:14px;padding:0 6px}
+.qrow.cur{background:var(--raised)}
 .sheet{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
   width:100%;max-width:520px;max-height:86%;overflow:auto;padding:16px 18px}
 .s-title{display:flex;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.12em;margin-bottom:14px}
@@ -171,7 +179,7 @@ body[data-daynight="night"] .tile{opacity:.9}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S7 alarms</span>
+      <span class="stamp" id="stamp">S8 quran</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -208,6 +216,24 @@ body[data-daynight="night"] .tile{opacity:.9}
       <div class="sitem"><div class="sl">Gold</div><div class="sv" id="ss-gold">—</div></div>
     </div>
     <div id="ss-hint">tap anywhere to open</div>
+  </div>
+</div>
+
+<div id="quran-detail">
+  <div class="sheet">
+    <div class="s-title"><span>QURAN PLAYER</span><span class="s-close" id="q-close">✕</span></div>
+    <div style="margin-bottom:8px"><select id="q-reciter" style="width:100%;background:var(--raised);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:12px;padding:5px 6px;border-radius:var(--radius)"></select></div>
+    <div id="q-now" style="text-align:center;font-size:16px;color:var(--amber);margin:6px 0">—</div>
+    <audio id="q-audio" preload="metadata"></audio>
+    <div style="display:flex;align-items:center;justify-content:center;margin:8px 0">
+      <button class="icon-btn" id="q-prev">⏮</button>
+      <button class="icon-btn" id="q-play" style="margin:0 10px;font-size:16px">▶</button>
+      <button class="icon-btn" id="q-next">⏭</button>
+    </div>
+    <input type="range" id="q-seek" min="0" max="0" value="0" style="width:100%">
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:8px"><span id="q-cur">0:00</span><span id="q-dur">0:00</span></div>
+    <div style="text-align:center;margin-bottom:10px"><button class="icon-btn" id="q-dlall">⬇ Download all (current reciter)</button></div>
+    <div id="q-list"></div>
   </div>
 </div>
 
@@ -315,9 +341,9 @@ body[data-daynight="night"] .tile{opacity:.9}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S7';
+  var BUILD='S8';
   var KEY='horizon_v6';
-  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
+  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
   var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseRef:''},vhShow=0;
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
@@ -490,6 +516,16 @@ body[data-daynight="night"] .tile{opacity:.9}
     el('al-addbtn').addEventListener('click',function(e){e.stopPropagation();addAlarm();});
     el('am-dismiss').addEventListener('click',function(e){e.stopPropagation();dismissAlarm();});
     el('am-snooze').addEventListener('click',function(e){e.stopPropagation();snoozeAlarm();});
+    el('tile-quran').addEventListener('click',function(e){e.stopPropagation();openQuran();});
+    el('q-close').addEventListener('click',function(e){e.stopPropagation();closeQuran();});
+    el('quran-detail').addEventListener('click',function(e){if(e.target===this)closeQuran();});
+    el('q-reciter').addEventListener('change',function(){changeReciter(this.value);});
+    el('q-play').addEventListener('click',function(e){e.stopPropagation();togglePlay();});
+    el('q-next').addEventListener('click',function(e){e.stopPropagation();nextSurah();});
+    el('q-prev').addEventListener('click',function(e){e.stopPropagation();prevSurah();});
+    el('q-dlall').addEventListener('click',function(e){e.stopPropagation();downloadAllSurahs();});
+    el('q-seek').addEventListener('change',function(){try{QA.currentTime=parseInt(this.value,10)||0;}catch(e){}});
+    el('q-list').addEventListener('click',function(e){var b=e.target;if(b.getAttribute&&b.getAttribute('data-dl')){e.stopPropagation();var n=parseInt(b.getAttribute('data-dl'),10);if(b.textContent==='✕'){removeSurah(n);}else{b.textContent='…';downloadSurah(n).then(function(){buildSurahList();});}return;}var row=b;if(row&&row.className.indexOf('qrow')<0&&row.parentNode)row=row.parentNode;if(row&&row.getAttribute&&row.getAttribute('data-n')){e.stopPropagation();playSurah(parseInt(row.getAttribute('data-n'),10));}});
   }
 
   // ---- Prayer times + athan (Step 3) ----
@@ -704,6 +740,34 @@ body[data-daynight="night"] .tile{opacity:.9}
     for(var i=0;i<ST.alarms.length;i++){var a=ST.alarms[i];var key=a.time+'-'+now.toDateString();if(a.enabled&&a.time===hm&&a.fired!==key){a.fired=key;saveST();showAlarmModal(a);}}
   }
 
+  // ---- Quran player (Step 8) ----
+  var RECITERS=[{id:'husary',name:'Al-Husary (Murattal)',base:'https://download.quranicaudio.com/quran/mahmood_khalil_al-hussaree/'},{id:'minshawi',name:'Al-Minshawi',base:'https://download.quranicaudio.com/quran/muhammad_siddeeq_al-minshaawee/'},{id:'abdulbasit',name:'Abdul Basit',base:'https://download.quranicaudio.com/quran/abdul_basit_abdus_samad/'},{id:'sudais',name:'Al-Sudais',base:'https://download.quranicaudio.com/quran/abdurrahmaan_as-sudais/'},{id:'afasy',name:'Al-Afasy',base:'https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/'},{id:'ghamdi',name:'Al-Ghamdi',base:'https://download.quranicaudio.com/quran/saad_el-ghamidi/'}];
+  var SURAHS=['Al-Fatihah','Al-Baqarah','Aali Imran','An-Nisa','Al-Maidah','Al-Anam','Al-Araf','Al-Anfal','At-Tawbah','Yunus','Hud','Yusuf','Ar-Rad','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Muminun','An-Nur','Al-Furqan','Ash-Shuara','An-Naml','Al-Qasas','Al-Ankabut','Ar-Rum','Luqman','As-Sajdah','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqiah','Al-Hadid','Al-Mujadila','Al-Hashr','Al-Mumtahanah','As-Saf','Al-Jumuah','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Maarij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddathir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Naziat','Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-Ala','Al-Ghashiyah','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-Adiyat','Al-Qariah','At-Takathur','Al-Asr','Al-Humazah','Al-Fil','Quraysh','Al-Maun','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
+  var QA=null,QSURAH=1,mediaDB=null;
+  function pad3(n){n=''+n;while(n.length<3)n='0'+n;return n;}
+  function recById(id){for(var i=0;i<RECITERS.length;i++){if(RECITERS[i].id===id)return RECITERS[i];}return RECITERS[0];}
+  function openMediaDB(){return new Promise(function(res,rej){if(!window.indexedDB){rej('no idb');return;}try{var r=indexedDB.open('horizon_media',1);r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains('surahs'))db.createObjectStore('surahs');};r.onsuccess=function(){mediaDB=r.result;res(mediaDB);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});}
+  function idbGet(id){return new Promise(function(res){if(!mediaDB){res(null);return;}try{var rq=mediaDB.transaction('surahs','readonly').objectStore('surahs').get(id);rq.onsuccess=function(){res(rq.result||null);};rq.onerror=function(){res(null);};}catch(e){res(null);}});}
+  function idbPut(obj){return new Promise(function(res){if(!mediaDB){res(false);return;}try{var tx=mediaDB.transaction('surahs','readwrite');tx.objectStore('surahs').put(obj,obj.id);tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}catch(e){res(false);}});}
+  function idbDelete(id){return new Promise(function(res){if(!mediaDB){res(false);return;}try{var tx=mediaDB.transaction('surahs','readwrite');tx.objectStore('surahs').delete(id);tx.oncomplete=function(){res(true);};tx.onerror=function(){res(false);};}catch(e){res(false);}});}
+  function idbAllKeys(){return new Promise(function(res){if(!mediaDB){res([]);return;}try{var st=mediaDB.transaction('surahs','readonly').objectStore('surahs');if(st.getAllKeys){var rq=st.getAllKeys();rq.onsuccess=function(){res(rq.result||[]);};rq.onerror=function(){res([]);};}else{var ks=[];var c=st.openCursor();c.onsuccess=function(){var cur=c.result;if(cur){ks.push(cur.key);cur.continue();}else res(ks);};c.onerror=function(){res([]);};}}catch(e){res([]);}});}
+  function playSurah(num,auto){QSURAH=num;var rec=recById(ST.reciterId);var key=rec.id+'_'+num;idbGet(key).then(function(rec2){var url=(rec2&&rec2.blob&&window.URL&&URL.createObjectURL)?URL.createObjectURL(rec2.blob):(rec.base+pad3(num)+'.mp3');QA.src=url;el('q-now').textContent=num+'. '+SURAHS[num-1];if(auto!==false){var p=QA.play();if(p&&p.catch)p.catch(function(){});}renderQuranTile();markCur();});}
+  function togglePlay(){if(!QA)return;if(QA.paused){var p=QA.play();if(p&&p.catch)p.catch(function(){});}else{QA.pause();}}
+  function nextSurah(){playSurah(QSURAH>=114?1:QSURAH+1);}
+  function prevSurah(){playSurah(QSURAH<=1?114:QSURAH-1);}
+  function changeReciter(id){ST.reciterId=id;saveST();playSurah(QSURAH);buildSurahList();}
+  function fmtA(s){s=isFinite(s)?Math.floor(s):0;var m=Math.floor(s/60),ss=s%60;return m+':'+(ss<10?'0':'')+ss;}
+  function updateQuranUI(){var btn=el('q-play');if(btn)btn.textContent=QA.paused?'▶':'❚❚';el('q-cur').textContent=fmtA(QA.currentTime);el('q-dur').textContent=fmtA(QA.duration||0);var sk=el('q-seek');if(sk){sk.max=Math.floor(QA.duration||0);sk.value=Math.floor(QA.currentTime||0);}}
+  function markCur(){var rs=document.querySelectorAll?document.querySelectorAll('.qrow'):[];for(var i=0;i<rs.length;i++){if((''+rs[i].getAttribute('data-n'))===''+QSURAH)rs[i].className=rs[i].className.replace(' cur','')+' cur';else rs[i].className=rs[i].className.replace(' cur','');}}
+  function downloadSurah(num){var rec=recById(ST.reciterId);var key=rec.id+'_'+num;return idbGet(key).then(function(x){if(x)return'exists';return fetch(rec.base+pad3(num)+'.mp3').then(function(r){if(!r.ok)throw new Error('http');return r.blob();}).then(function(b){return idbPut({id:key,num:num,reciterId:rec.id,blob:b});}).then(function(){return'ok';});}).catch(function(){return'err';});}
+  function downloadAllSurahs(){var btn=el('q-dlall');if(btn)btn.disabled=true;var done=0,fail=0;(function loop(i){if(i>114){if(btn){btn.disabled=false;btn.textContent='⬇ Download all (current reciter)';}alert('Downloaded '+done+' surahs'+(fail?(', '+fail+' failed'):'')+'.');return;}downloadSurah(i).then(function(s){if(s==='ok')done++;else if(s==='err')fail++;if(btn)btn.textContent='⬇ '+done+'/114';buildSurahList();loop(i+1);});})(1);}
+  function removeSurah(num){var rec=recById(ST.reciterId);idbDelete(rec.id+'_'+num).then(function(){buildSurahList();});}
+  function buildSurahList(){idbAllKeys().then(function(keys){var cur={};keys.forEach(function(k){cur[k]=true;});var wrap=el('q-list');var h='';for(var i=1;i<=114;i++){var dl=cur[ST.reciterId+'_'+i];h+='<div class="qrow'+(dl?' dl':'')+'" data-n="'+i+'"><span class="qn">'+i+'. '+SURAHS[i-1]+'</span><span class="qs">'+(dl?'offline':'')+'</span><span class="qb" data-dl="'+i+'">'+(dl?'✕':'⬇')+'</span></div>';}wrap.innerHTML=h;markCur();});}
+  function renderQuranTile(){var tv=el('t-quran');if(tv)tv.textContent=QSURAH+' '+SURAHS[QSURAH-1];}
+  function openQuran(){el('quran-detail').classList.add('show');buildSurahList();}
+  function closeQuran(){el('quran-detail').classList.remove('show');}
+  function buildReciterSel(){var sel=el('q-reciter');var h='';for(var i=0;i<RECITERS.length;i++){h+='<option value="'+RECITERS[i].id+'"'+(RECITERS[i].id===ST.reciterId?' selected':'')+'>'+esc(RECITERS[i].name)+'</option>';}sel.innerHTML=h;}
+
   function init(){
     loadST();
     applyTheme();
@@ -715,6 +779,10 @@ body[data-daynight="night"] .tile{opacity:.9}
     setInterval(renderPrayer,30000);
     setInterval(scheduleAthan,30000);
     wireSettings();
+    QA=el('q-audio');
+    if(QA){QA.addEventListener('play',function(){el('q-play').textContent='❚❚';});QA.addEventListener('pause',function(){el('q-play').textContent='▶';});QA.addEventListener('timeupdate',updateQuranUI);QA.addEventListener('loadedmetadata',updateQuranUI);QA.addEventListener('ended',nextSurah);QA.addEventListener('error',function(){el('q-play').textContent='▶';});}
+    buildReciterSel();renderQuranTile();
+    openMediaDB().then(function(){buildSurahList();},function(){});
     ['click','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,onInteract,false);});
     if(ST.wakeLock)requestWakeLock();
     resetIdle();
