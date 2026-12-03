@@ -121,6 +121,37 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
 .clock-edit select{flex:1;background:var(--surface2);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:14px;padding:6px 8px;border-radius:10px}
 .clock-edit .rm{flex:0 0 auto;margin-left:8px;color:var(--red);background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:var(--font);padding:5px 10px}
 #q-now{font-size:22px}
+#info{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;width:100%}
+#photopanel{display:none}
+#monthgrid{display:none;width:100%;max-width:720px;margin:8px auto}
+.mg-title{font-size:16px;color:var(--amber);text-align:center;letter-spacing:.1em;margin-bottom:6px}
+.mg-head,.mg-grid{display:flex;flex-wrap:wrap}
+.mg-head span{flex:0 0 14.28%;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.06em}
+.mg-cell{flex:0 0 14.28%;text-align:center;font-size:15px;color:var(--dim);padding:6px 0}
+.mg-cell.mg-today{color:#08111f;background:var(--amber);border-radius:10px;font-weight:700}
+.mg-cell.mg-blank{color:transparent}
+#wxpanel{display:none;width:100%;max-width:720px;margin:6px auto}
+.wxf{display:flex;justify-content:center;flex-wrap:wrap}
+.wxf .cell{margin:6px 10px;text-align:center}
+.wxf .cell .cd{font-size:11px;color:var(--muted)}
+.wxf .cell .ci{font-size:26px}
+.wxf .cell .ct{font-size:13px;color:var(--dim)}
+.ph-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted)}
+.ph-icon{font-size:60px;margin-bottom:12px}
+.ph-txt{font-size:15px;text-align:center;line-height:1.6}
+.ph-txt span{font-size:11px;color:var(--muted)}
+body[data-iface="minimal"] .tiles,body[data-iface="minimal"] #vh,body[data-iface="minimal"] #monthgrid,body[data-iface="minimal"] #worldclocks{display:none}
+body[data-iface="minimal"] #wxpanel{display:block}
+body[data-iface="minimal"] #clock{font-size:26vw}
+body[data-iface="calendar"] .tiles,body[data-iface="calendar"] #vh,body[data-iface="calendar"] #worldclocks{display:none}
+body[data-iface="calendar"] #monthgrid,body[data-iface="calendar"] #wxpanel{display:block}
+body[data-iface="calendar"] #clock{font-size:12vw}
+body[data-iface="frame"] #main{flex-direction:row;align-items:stretch;padding:0}
+body[data-iface="frame"] #photopanel{display:flex;flex:1;align-items:center;justify-content:center;background:var(--surface);border-right:1px solid var(--border)}
+body[data-iface="frame"] #info{flex:1}
+body[data-iface="frame"] .tiles,body[data-iface="frame"] #vh,body[data-iface="frame"] #worldclocks{display:none}
+body[data-iface="frame"] #monthgrid,body[data-iface="frame"] #wxpanel{display:block}
+body[data-iface="frame"] #clock{font-size:9vw}
 
 </style>
 </head>
@@ -132,7 +163,7 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S10 redesign</span>
+      <span class="stamp" id="stamp">S11 interfaces</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -144,25 +175,30 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
   </div>
 
   <div id="main">
-    <div id="clockwrap">
-      <div id="clock">--:--:--</div>
-      <div id="dateline"><span id="date">—</span><span class="dsep">·</span><span id="hijri">—</span></div>
-      <div id="tz">—</div>
+    <div id="photopanel"><div class="ph-inner"><div class="ph-icon">🖼</div><div class="ph-txt">Google Photos<br><span>connect later</span></div></div></div>
+    <div id="info">
+      <div id="clockwrap">
+        <div id="clock">--:--:--</div>
+        <div id="dateline"><span id="date">—</span><span class="dsep">·</span><span id="hijri">—</span></div>
+        <div id="tz">—</div>
+      </div>
+      <div id="worldclocks"></div>
+      <div id="monthgrid"></div>
+      <div id="wxpanel"></div>
+      <div class="tiles">
+        <div class="tile" id="tile-prayer"><div class="tl">Prayer</div><div class="tv" id="t-prayer">—</div></div>
+        <div class="tile" id="tile-wx"><div class="tl">Weather</div><div class="tv" id="t-weather">—</div></div>
+        <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">—</div></div>
+        <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">—</div></div>
+        <div class="tile" id="tile-verse"><div class="tl">Verse</div><div class="tv" id="t-verse">—</div></div>
+        <div class="tile" id="tile-alarms"><div class="tl">Alarms</div><div class="tv" id="t-alarms">—</div></div>
+        <div class="tile" id="tile-quran"><div class="tl">Quran</div><div class="tv" id="t-quran">—</div></div>
+        <div class="tile" id="tile-ramadan"><div class="tl">Ramadan</div><div class="tv" id="t-ramadan">—</div></div>
+        <div class="tile" id="tile-holidays"><div class="tl">Holidays</div><div class="tv" id="t-holidays">—</div></div>
+        <div class="tile" id="tile-cal"><div class="tl">Calendar</div><div class="tv" id="t-cal">—</div></div>
+      </div>
+      <div id="vh"></div>
     </div>
-    <div id="worldclocks"></div>
-    <div class="tiles">
-      <div class="tile" id="tile-prayer"><div class="tl">Prayer</div><div class="tv" id="t-prayer">—</div></div>
-      <div class="tile" id="tile-wx"><div class="tl">Weather</div><div class="tv" id="t-weather">—</div></div>
-      <div class="tile" id="tile-gold"><div class="tl">Gold 24k</div><div class="tv" id="t-gold">—</div></div>
-      <div class="tile" id="tile-usd"><div class="tl">USD</div><div class="tv" id="t-usd">—</div></div>
-      <div class="tile" id="tile-verse"><div class="tl">Verse</div><div class="tv" id="t-verse">—</div></div>
-      <div class="tile" id="tile-alarms"><div class="tl">Alarms</div><div class="tv" id="t-alarms">—</div></div>
-      <div class="tile" id="tile-quran"><div class="tl">Quran</div><div class="tv" id="t-quran">—</div></div>
-      <div class="tile" id="tile-ramadan"><div class="tl">Ramadan</div><div class="tv" id="t-ramadan">—</div></div>
-      <div class="tile" id="tile-holidays"><div class="tl">Holidays</div><div class="tv" id="t-holidays">—</div></div>
-      <div class="tile" id="tile-cal"><div class="tl">Calendar</div><div class="tv" id="t-cal">—</div></div>
-    </div>
-    <div id="vh"></div>
   </div>
 
   <div id="ss">
@@ -274,6 +310,9 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
         <button class="icon-btn" data-th="sunset">sunset</button>
       </div>
     </div>
+    <div class="row"><label>Interface</label>
+      <select id="sel-iface"><option value="hero">Hero clock</option><option value="minimal">Minimal</option><option value="calendar">Calendar + Weather</option><option value="frame">Photo Frame</option></select>
+    </div>
     <div class="row"><label>Day / Night</label>
       <select id="sel-dn"><option value="auto">Auto (sunset/sunrise)</option><option value="day">Always day</option><option value="night">Always night</option></select>
     </div>
@@ -326,9 +365,9 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
 (function(){
   // ES5 fetch polyfill (Safari 10 has no fetch) - XHR-backed
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S10';
+  var BUILD='S11';
   var KEY='horizon_v6';
-  var DEF={theme:'dots',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',lang:{ar:true,en:true,tr:true},lastSurah:1,athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
+  var DEF={theme:'aurora',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',interface:'hero',lang:{ar:true,en:true,tr:true},lastSurah:1,athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
   var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX={},FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseTr:'',verseRef:''},vhShow=0,HIJRI='',HOLIDAYS=null;
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
@@ -342,6 +381,7 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
     if(!ST.athanFired)ST.athanFired={};
     if(!ST.lang)ST.lang={ar:true,en:true,tr:true};else{if(ST.lang.ar===undefined)ST.lang.ar=true;if(ST.lang.en===undefined)ST.lang.en=true;if(ST.lang.tr===undefined)ST.lang.tr=true;}
     if(!ST.lastSurah)ST.lastSurah=1;
+    if(!ST.interface)ST.interface='hero';
   }
   function saveST(){try{localStorage.setItem(KEY,JSON.stringify(ST));}catch(e){}}
 
@@ -459,6 +499,7 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
     el('sel-dn').value=ST.dnMode;
     el('rng-dim').value=ST.nightDim;
     el('sel-ss').value=''+ST.ssTimeout;
+    el('sel-iface').value=ST.interface;
     el('tog-wake').checked=!!ST.wakeLock;
     var bs=el('themes').getElementsByTagName('button');
     for(var i=0;i<bs.length;i++){bs[i].className='icon-btn'+(bs[i].getAttribute('data-th')===ST.theme?' on':'');}
@@ -478,6 +519,7 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
     el('sel-dn').addEventListener('change',function(){ST.dnMode=this.value;saveST();applyDayNight();});
     el('rng-dim').addEventListener('change',function(){ST.nightDim=parseInt(this.value,10)||0;saveST();applyDayNight();});
     el('sel-ss').addEventListener('change',function(){ST.ssTimeout=parseInt(this.value,10);saveST();resetIdle();});
+    el('sel-iface').addEventListener('change',function(){ST.interface=this.value;saveST();applyInterface();});
     el('tog-wake').addEventListener('change',function(){ST.wakeLock=this.checked;saveST();if(ST.wakeLock)requestWakeLock();else releaseWakeLock();});
     el('add-clock').addEventListener('click',function(e){e.stopPropagation();if(ST.clocks.length>=2)return;var free=null;for(var j=0;j<CITY.length;j++){var used=false;for(var k=0;k<ST.clocks.length;k++){if(ST.clocks[k].city===CITY[j][0])used=true;}if(!used){free=CITY[j][0];break;}}ST.clocks.push({label:free,city:free,off:cityOff(free)});saveST();renderWorldClocks();buildClockEditor();});
     el('gear').addEventListener('click',function(e){e.stopPropagation();openSettings();});
@@ -616,6 +658,7 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
     var c=WX.current;
     if(c&&c.data&&c.data.current){var t=Math.round(c.data.current.temperature_2m)+'° '+wxIcon(c.data.current.weather_code);var tile=el('t-weather');if(tile)tile.textContent=t;var ss=el('ss-weather');if(ss)ss.textContent=Math.round(c.data.current.temperature_2m)+'° '+wxText(c.data.current.weather_code);}
     var det=el('wx-detail');if(det&&det.classList.contains('show')){el('wx-body').innerHTML=(wxBlock('current')+(WX.extra?wxBlock('extra'):''))||'<div class="hintline">Loading…</div>';}
+    renderWxPanel();
   }
   function openWx(){el('wx-body').innerHTML=(wxBlock('current')+(WX.extra?wxBlock('extra'):''))||'<div class="hintline">Loading weather…</div>';el('wx-detail').classList.add('show');}
   function closeWx(){el('wx-detail').classList.remove('show');}
@@ -793,6 +836,11 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
   function openCal(){loadCalendar();el('cal-detail').classList.add('show');}
   function closeCal(){el('cal-detail').classList.remove('show');}
 
+  // ---- Interfaces (S11) ----
+  function renderMonthGrid(){var g=el('monthgrid');if(!g)return;var now=new Date();var y=now.getFullYear(),m=now.getMonth();var D=['SU','MO','TU','WE','TH','FR','SA'];var h='<div class="mg-title">'+MONS[m]+' '+y+'</div><div class="mg-head">';for(var i=0;i<7;i++)h+='<span>'+D[i]+'</span>';h+='</div><div class="mg-grid">';var first=new Date(y,m,1).getDay();for(var b=0;b<first;b++)h+='<div class="mg-cell mg-blank">·</div>';var days=new Date(y,m+1,0).getDate();for(var d=1;d<=days;d++){var td=(d===now.getDate())?' mg-today':'';h+='<div class="mg-cell'+td+'">'+d+'</div>';}g.innerHTML=h+'</div>';}
+  function renderWxPanel(){var p=el('wxpanel');if(!p)return;var w=WX.current;if(!w||!w.data||!w.data.current||!w.data.daily){p.innerHTML='';return;}var d=w.data.daily;var h='<div class="wxf"><div class="cell"><div class="cd">NOW</div><div class="ci">'+wxIcon(w.data.current.weather_code)+'</div><div class="ct">'+Math.round(w.data.current.temperature_2m)+'°</div></div>';for(var i=0;i<d.time.length&&i<5;i++){h+='<div class="cell"><div class="cd">'+fmtDay(d.time[i])+'</div><div class="ci">'+wxIcon(d.weather_code[i])+'</div><div class="ct">'+Math.round(d.temperature_2m_max[i])+'°</div></div>';}p.innerHTML=h+'</div>';}
+  function applyInterface(){document.body.setAttribute('data-iface',ST.interface);renderMonthGrid();renderWxPanel();}
+
   function init(){
     loadST();
     applyTheme();
@@ -820,6 +868,7 @@ body.ss #ss{display:flex}body.ss #main{visibility:hidden}
     setInterval(checkAlarms,15000);
     renderHijri();
     renderRamadan();
+    applyInterface();
     setInterval(renderRamadan,3600000);
     setInterval(loadFinance,1800000);
     checkUpdate();setInterval(checkUpdate,300000);
