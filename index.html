@@ -42,11 +42,11 @@ body[data-theme="sunset"]{--amber:#FF9A3C;--blue:#7DB8FF;--green:#7DE8A0;--purpl
 #ring{position:absolute;top:0;left:0;width:100%;height:100%;transform:rotate(-90deg)}
 #ring .track{fill:none;stroke:rgba(255,255,255,0.12);stroke-width:6}
 #ring .prog{fill:none;stroke:var(--amber);stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--amber))}
-#circleText{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#clock{font-size:8vh;font-weight:300;color:var(--text);line-height:1;letter-spacing:1px;text-shadow:var(--glow)}
-#dateline{font-size:2vh;color:var(--dim);margin-top:4px}
-#hijri{font-size:2vh;color:var(--amber);margin-top:2px}
-#nextprayer{font-size:2.4vh;color:var(--green);margin-top:8px;letter-spacing:.03em}
+#circleText{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:50%;background:radial-gradient(circle at 50% 45%, rgba(255,255,255,0.14), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0) 72%)}
+#clock{font-size:9.2vh;font-weight:500;color:#ffffff;line-height:1;letter-spacing:1px;text-shadow:0 0 16px rgba(255,255,255,0.45),0 0 30px var(--amber)}
+#dateline{font-size:2.1vh;color:#EAF0FF;margin-top:4px}
+#hijri{font-size:2.1vh;color:var(--amber);margin-top:2px}
+#nextprayer{font-size:2.5vh;color:#CFFFE9;margin-top:8px;letter-spacing:.03em;text-shadow:0 0 12px rgba(0,0,0,0.4)}
 .tile{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:8px 14px;text-align:center;cursor:pointer;box-shadow:var(--cardshadow);width:100%;max-width:260px}
 .tile:active{transform:scale(.97)}
 .tile .tl{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
@@ -123,7 +123,7 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S14 circle</span>
+      <span class="stamp" id="stamp">S14a bright</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -313,7 +313,7 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
 <script>
 (function(){
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S14';
+  var BUILD='S14a';
   var KEY='horizon_v6';
   var DEF={theme:'aurora',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',lang:{ar:true,en:false,tr:true},lastSurah:1,sky:'auto',show:{clocks:true,weather:true,markets:true,tiles:true,verse:true},jumua:{enabled:true,before:60,fired:''},athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
@@ -345,7 +345,7 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
   function applyShow(){var b=document.body;for(var k in ST.show){b.setAttribute('data-show-'+k,ST.show[k]?'1':'0');}}
   function computeNight(){if(ST.dnMode==='day')return false;if(ST.dnMode==='night')return true;var now=new Date();if(SUNRISE_MIN!=null&&SUNSET_MIN!=null){var nm=now.getHours()*60+now.getMinutes();return (nm<SUNRISE_MIN||nm>=SUNSET_MIN);}var h=now.getHours();return (h<6||h>=19);}
   var idleOn=false;
-  function applyDim(){var night=computeNight();document.body.setAttribute('data-daynight',night?'night':'day');var op=night?(ST.nightDim/100):0;if(idleOn)op=Math.min(0.85,op+0.4);dim.style.opacity=op;applySky();}
+  function applyDim(){var night=computeNight();document.body.setAttribute('data-daynight',night?'night':'day');var op=night?(ST.nightDim/100)*0.7:0;if(idleOn)op=Math.min(0.45,op+0.2);dim.style.opacity=op;applySky();}
 
   // ---- Sun-driven sky color ----
   function mix(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
@@ -354,10 +354,10 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
     if(ST.sky==='off')return;
     var sr=SUNRISE_MIN!=null?SUNRISE_MIN:360, ss=SUNSET_MIN!=null?SUNSET_MIN:1140, noon=(sr+ss)/2;
     var d=new Date(), nm=d.getHours()*60+d.getMinutes();
-    var NIGHT=[[7,7,26],[14,11,38],[6,6,15]];
-    var SUNRISE=[[43,27,70],[179,74,106],[255,154,90]];
-    var NOON=[[42,110,168],[90,169,221],[207,234,255]];
-    var SUNSET=[[36,18,54],[198,90,58],[255,122,60]];
+    var NIGHT=[[12,14,40],[22,20,54],[10,10,30]];
+    var SUNRISE=[[52,34,86],[214,110,120],[255,178,110]];
+    var NOON=[[70,150,210],[130,200,240],[232,246,255]];
+    var SUNSET=[[46,24,70],[214,110,80],[255,150,80]];
     var stops=[[0,NIGHT],[Math.max(0,sr-60),NIGHT],[sr,SUNRISE],[noon,NOON],[ss,SUNSET],[Math.min(1440,ss+60),NIGHT],[1440,NIGHT]];
     var a=stops[0],b=stops[stops.length-1];
     for(var i=0;i<stops.length-1;i++){if(nm>=stops[i][0]&&nm<=stops[i+1][0]){a=stops[i];b=stops[i+1];break;}}
