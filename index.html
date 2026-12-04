@@ -25,6 +25,10 @@ body[data-theme="kindle"]{--surface:rgba(255,255,255,0.55);--surface2:rgba(255,2
 body[data-theme="aurora"]{--amber:#FFD60A;--blue:#64D2FF;--green:#30FFB1;--purple:#BF5AF2;--pink:#FF6BD6;--glow:0 0 26px rgba(100,210,255,0.4);--font:'JetBrains Mono',monospace}
 body[data-theme="sunset"]{--amber:#FF9A3C;--blue:#7DB8FF;--green:#7DE8A0;--purple:#C77DFF;--pink:#FF6BD6;--red:#FF4D6D;--glow:0 0 24px rgba(255,154,60,0.4);--font:'JetBrains Mono',monospace}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:500;transition:opacity 1.2s ease}
+#photos{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;overflow:hidden}
+#photos img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+#photos img.on{opacity:1}
+body[data-photos="0"] #photos{display:none}
 #app{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding-top:26px;overflow:hidden}
 #statusbar{display:flex;align-items:center;justify-content:space-between;padding:6px 16px;border-bottom:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--sub);letter-spacing:.05em;flex:0 0 auto}
 .seg{display:flex;align-items:center}.seg>*{margin:0 7px}
@@ -115,7 +119,8 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
 .clock-edit .rm{flex:0 0 auto;margin-left:8px;color:var(--red);background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;font-family:var(--font);padding:5px 10px}
 </style>
 </head>
-<body data-theme="aurora" data-daynight="day" data-show-clocks="1" data-show-weather="1" data-show-markets="1" data-show-tiles="1" data-show-verse="1" data-show-month="0">
+<body data-theme="aurora" data-daynight="day" data-photos="1" data-show-clocks="1" data-show-weather="1" data-show-markets="1" data-show-tiles="1" data-show-verse="1" data-show-month="0">
+<div id="photos"></div>
 <div id="dim"></div>
 <div id="app">
   <div id="statusbar">
@@ -123,7 +128,7 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
       <span class="live-dot"></span>
       <span class="brand">HORIZON</span>
       <span class="sep">|</span>
-      <span class="stamp" id="stamp">S14a bright</span>
+      <span class="stamp" id="stamp">S15 photos</span>
     </div>
     <div class="seg">
       <span class="date-sb" id="date-sb">—</span>
@@ -301,7 +306,16 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
     <input type="text" id="gcid" placeholder="Client ID" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:13px;padding:6px 8px;border-radius:10px;margin-bottom:6px">
     <input type="text" id="gkey" placeholder="API key" style="width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);font-family:var(--font);font-size:13px;padding:6px 8px;border-radius:10px">
   </div>
-  <div class="hintline">Location, currency, prayer city and timezone are auto-detected by IP. The sky color shifts smoothly with the sun (bright midday → dim night). World-clock offsets are fixed (no auto DST). Athan and alarms need the page open + audio unlocked (first tap). Google sign-in may not work inside the iOS 10 home-screen app.</div>
+  <div class="row" style="display:block">
+    <label style="display:block;margin-bottom:6px">Google Photos slideshow</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="icon-btn" id="gp-connect">Connect Google</button>
+      <button class="icon-btn" id="gp-disconnect">Disconnect</button>
+      <button class="icon-btn" id="gp-toggle">Show: On</button>
+    </div>
+    <div class="hintline" id="gp-status" style="padding-top:8px">Not connected.</div>
+  </div>
+  <div class="hintline">Location, currency, prayer city and timezone are auto-detected by IP. The sky color shifts smoothly with the sun (bright midday → dim night). World-clock offsets are fixed (no auto DST). Athan and alarms need the page open + audio unlocked (first tap). Google sign-in may not work inside the iOS 10 home-screen app — open in Safari if it fails.</div>
 </div></div>
 
 <div id="alarm-modal"><div class="am-box">
@@ -313,9 +327,9 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
 <script>
 (function(){
   if(!window.fetch&&window.Promise){window.fetch=function(input,init){var url=(typeof input==='string')?input:(input&&input.url)||String(input);var method=(init&&init.method)||'GET';return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();try{xhr.open(method,url,true);}catch(e){reject(e);return;}xhr.responseType='arraybuffer';xhr.onload=function(){var status=xhr.status===1223?204:xhr.status;var buf=xhr.response;if(!buf&&xhr.responseText){var bytes=new Uint8Array(xhr.responseText.length);for(var i=0;i<xhr.responseText.length;i++)bytes[i]=xhr.responseText.charCodeAt(i)&0xff;buf=bytes.buffer;}var response={ok:status>=200&&status<300,status:status,url:url,text:function(){return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsText(new Blob([buf]),'UTF-8');});},json:function(){return response.text().then(function(t){return JSON.parse(t);});},blob:function(){return Promise.resolve(new Blob([buf]));}};resolve(response);};xhr.onerror=function(){reject(new TypeError('Network request failed'));};try{xhr.send(init&&init.body?init.body:null);}catch(e2){reject(e2);}});};}
-  var BUILD='S14a';
+  var BUILD='S15';
   var KEY='horizon_v6';
-  var DEF={theme:'aurora',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',lang:{ar:true,en:false,tr:true},lastSurah:1,sky:'auto',show:{clocks:true,weather:true,markets:true,tiles:true,verse:true},jumua:{enabled:true,before:60,fired:''},athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
+  var DEF={theme:'aurora',dnMode:'auto',nightDim:35,ssTimeout:10,wakeLock:true,clocks:[],alarms:[],reciterId:'husary',gcalId:'',gapiKey:'',lang:{ar:true,en:false,tr:true},lastSurah:1,sky:'auto',photosOn:true,show:{clocks:true,weather:true,markets:true,tiles:true,verse:true},jumua:{enabled:true,before:60,fired:''},athan:{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},athanFired:{}};
   var ST;
   var GEO=null,PRAYER=null,SUNRISE_MIN=null,SUNSET_MIN=null,athanAudio=null,WX=null,FIN=null,LOCALCUR='',VH={verseAr:'',verseEn:'',verseTr:'',verseRef:''},vhShow=0,HIJRI='',HOLIDAYS=null;
   var PNAMES=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
@@ -329,6 +343,7 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
     if(!ST.lang)ST.lang={ar:true,en:false,tr:true};else{if(ST.lang.ar===undefined)ST.lang.ar=true;if(ST.lang.en===undefined)ST.lang.en=false;if(ST.lang.tr===undefined)ST.lang.tr=true;}
     if(!ST.lastSurah)ST.lastSurah=1;
     if(!ST.sky)ST.sky='auto';
+    if(ST.photosOn===undefined)ST.photosOn=true;
     if(!ST.jumua)ST.jumua={enabled:true,before:60,fired:''};else{if(ST.jumua.enabled===undefined)ST.jumua.enabled=true;if(ST.jumua.before==null)ST.jumua.before=60;if(ST.jumua.fired===undefined)ST.jumua.fired='';}
     if(!ST.show)ST.show={clocks:true,weather:true,markets:true,tiles:true,verse:true};else{for(var sk in DEF.show){if(ST.show[sk]===undefined)ST.show[sk]=DEF.show[sk];}}
   }
@@ -591,7 +606,7 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
   function openSettings(){
     el('sel-dn').value=ST.dnMode;el('rng-dim').value=ST.nightDim;el('sel-ss').value=''+ST.ssTimeout;el('tog-wake').checked=!!ST.wakeLock;el('tog-jumua').checked=!!ST.jumua.enabled;el('sel-jumua').value=''+(ST.jumua.before||60);el('sel-sky').value=ST.sky;
     var bs=el('themes').getElementsByTagName('button');for(var i=0;i<bs.length;i++){bs[i].className='icon-btn'+(bs[i].getAttribute('data-th')===ST.theme?' on':'');}
-    buildClockEditor();refreshAthanButtons();refreshLangButtons();refreshShowButtons();renderWxPlaces();
+    buildClockEditor();refreshAthanButtons();refreshLangButtons();refreshShowButtons();renderWxPlaces();applyPhotos();
     el('gcid').value=ST.gcalId||'';el('gkey').value=ST.gapiKey||'';
     el('settings').classList.add('show');
   }
@@ -641,6 +656,9 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
     el('cal-detail').addEventListener('click',function(e){if(e.target===this)closeCal();});
     el('gcid').addEventListener('change',function(){ST.gcalId=this.value.trim();saveST();});
     el('gkey').addEventListener('change',function(){ST.gapiKey=this.value.trim();saveST();});
+    el('gp-connect').addEventListener('click',function(e){e.stopPropagation();connectPhotos();});
+    el('gp-disconnect').addEventListener('click',function(e){e.stopPropagation();disconnectPhotos();});
+    el('gp-toggle').addEventListener('click',function(e){e.stopPropagation();ST.photosOn=!ST.photosOn;saveST();applyPhotos();if(ST.photosOn){if(getToken())loadPhotos();}else{stopPhotos();}});
     el('tile-prayer').addEventListener('click',function(e){e.stopPropagation();openPrayer();});
     el('tile-gold').addEventListener('click',function(e){e.stopPropagation();openFin();});
     el('tile-usd').addEventListener('click',function(e){e.stopPropagation();openFin();});
@@ -654,6 +672,31 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
   }
 
   function checkUpdate(){try{var x=new XMLHttpRequest();x.open('GET','version.txt?ts='+Date.now(),true);x.onload=function(){var v=(x.responseText||'').trim();if(v&&v!==BUILD){var tried=localStorage.getItem('hz_upd');if(tried!==v){localStorage.setItem('hz_upd',v);location.href=location.pathname+'?v='+encodeURIComponent(v);}}};x.send();}catch(e){}}
+
+  // ---- Google Photos (S15) ----
+  var PSCOPE='https://www.googleapis.com/auth/photoslibrary.readonly';
+  var pidx=0,pTimer=null;
+  function getToken(){try{var t=JSON.parse(localStorage.getItem('hz_ptok')||'null');if(t&&t.exp>Date.now())return t.token;}catch(e){}return null;}
+  function parseHash(){var h=location.hash||'';var m=/[&#]access_token=([^&]+)/.exec(h);if(m){var expm=/[&#]expires_in=([^&]+)/.exec(h);var secs=expm?parseInt(expm[1],10):3000;try{localStorage.setItem('hz_ptok',JSON.stringify({token:decodeURIComponent(m[1]),exp:Date.now()+secs*1000}));}catch(e){}try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}return true;}return false;}
+  function connectPhotos(){var cid=(ST.gcalId||'').trim();var st=el('gp-status');if(!cid){if(st)st.textContent='Enter your Google Client ID above first.';return;}var redirect=location.origin+location.pathname;var url='https://accounts.google.com/o/oauth2/v2/auth?client_id='+encodeURIComponent(cid)+'&redirect_uri='+encodeURIComponent(redirect)+'&response_type=token&scope='+encodeURIComponent(PSCOPE)+'&include_granted_scopes=true';location.href=url;}
+  function disconnectPhotos(){try{localStorage.removeItem('hz_ptok');}catch(e){}stopPhotos();var st=el('gp-status');if(st)st.textContent='Disconnected.';}
+  function stopPhotos(){if(pTimer){clearInterval(pTimer);pTimer=null;}var w=el('photos');if(w)w.innerHTML='';pidx=0;}
+  function xhrText(url,method,headers,body,cb){try{var x=new XMLHttpRequest();x.open(method,url,true);for(var k in headers){x.setRequestHeader(k,headers[k]);}x.onload=function(){cb(null,x.status,x.responseText);};x.onerror=function(){cb('net',0,'');};x.send(body);}catch(e){cb(e,0,'');}}
+  function fetchImgBlob(url,tok,cb){try{var x=new XMLHttpRequest();x.open('GET',url,true);x.responseType='arraybuffer';x.setRequestHeader('Authorization','Bearer '+tok);x.onload=function(){try{if(x.response){var b=new Blob([x.response],{type:'image/jpeg'});cb(window.URL&&URL.createObjectURL?URL.createObjectURL(b):null);}else cb(null);}catch(e){cb(null);}};x.onerror=function(){cb(null);};x.send();}catch(e){cb(null);}}
+  function loadPhotos(){var tok=getToken();var st=el('gp-status');if(!tok){if(st)st.textContent='Not connected.';return;}if(st)st.textContent='Loading photos…';xhrText('https://photoslibrary.googleapis.com/v1/mediaItems:search','POST',{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},JSON.stringify({pageSize:60}),function(err,status,txt){
+    if(err||status!==200){if(st)st.textContent='Could not load photos ('+(status||'offline')+'). Open in Safari & check the Photos API is enabled.';return;}
+    var items=[];try{items=(JSON.parse(txt).mediaItems)||[];}catch(e){}
+    if(!items.length){if(st)st.textContent='No photos found.';return;}
+    startSlideshow(items,tok,items.length,st);
+  });}
+  function startSlideshow(items,tok,total,st){stopPhotos();var w=el('photos');var urls=[];var want=Math.min(8,items.length);var done=0;
+    function finish(){done++;if(done<want)return;build();}
+    function build(){for(var i=0;i<urls.length;i++){var im=document.createElement('img');im.src=urls[i];w.appendChild(im);}var imgs=w.getElementsByTagName('img');if(imgs.length){imgs[0].className='on';pidx=0;pTimer=setInterval(nextPhoto,10000);if(st)st.textContent='Playing '+imgs.length+' photos.';}else if(st){st.textContent='Could not load photo images.';}}
+    for(var j=0;j<want;j++){(function(it){fetchImgBlob(it.baseUrl,tok,function(u){if(u)urls.push(u);finish();});})(items[j]);}
+    if(st&&total)st.textContent='Loading '+want+' of '+total+'…';
+  }
+  function nextPhoto(){var w=el('photos');if(!w)return;var imgs=w.getElementsByTagName('img');if(!imgs.length)return;imgs[pidx].className='';pidx=(pidx+1)%imgs.length;imgs[pidx].className='on';}
+  function applyPhotos(){document.body.setAttribute('data-photos',ST.photosOn?'1':'0');var t=el('gp-toggle');if(t)t.textContent='Show: '+(ST.photosOn?'On':'Off');}
 
   function init(){
     loadST();
@@ -672,6 +715,7 @@ body[data-theme="kindle"] .sheet{background:rgba(247,240,222,0.85);color:#2A2418
     if(ST.wakeLock)requestWakeLock();
     resetIdle();
     loadPrayer();loadWeather();loadFinance();loadVerse();
+    parseHash();applyPhotos();if(ST.photosOn&&getToken())loadPhotos();
     renderAlarms();renderHijri();renderRamadan();
     setInterval(tickVH,15000);
     setInterval(checkAlarms,15000);
